@@ -126,7 +126,8 @@ test('buildAsyncApiDocument hoists nested Zod definitions so docs can expand con
 	assertEquals(/#\/(?:definitions|\$defs)\//.test(serialized), false)
 
 	type ArrayRef = { anyOf?: { items?: { $ref?: string } }[] }
-	type TrackSchema = { properties: Record<string, ArrayRef & { items?: { $ref?: string } }> }
+	type TrackProperty = 'contributors' | 'references' | 'media' | 'plugins' | 'services'
+	type TrackSchema = { properties: Record<TrackProperty, ArrayRef & { items?: { $ref?: string } }> }
 	const playing = schemas.connectInboxTrackPlaying as TrackSchema
 	assertEquals(playing.properties.contributors.anyOf?.[0]?.items?.$ref, '#/components/schemas/contributor')
 	assertEquals(playing.properties.references.anyOf?.[0]?.items?.$ref, '#/components/schemas/reference')
