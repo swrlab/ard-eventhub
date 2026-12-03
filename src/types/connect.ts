@@ -235,6 +235,18 @@ export type Rejection = {
 	subject: string | null
 	errors: ValidationErrorItem[]
 	playlistItemId: string | null
+	/** Livestream URN from the first service of the rejected event. */
+	livestreamId: string | null
+	/** Publisher URN the first service claims. */
+	publisherId: string | null
+	/** Event type without the `de.ard.eventhub.v1.radio.` prefix, such as `track.playing`. */
+	eventType: string | null
+	title: string | null
+	artist: string | null
+	/** Publisher title from the feed row for the livestream. Null when the feed has no row. */
+	publisherTitle: string | null
+	/** Institution title from the feed row for the livestream. Null when the feed has no row. */
+	institutionTitle: string | null
 	/** Rejected inbox event from the feedback body. Null when the feedback has none. */
 	event: unknown
 }

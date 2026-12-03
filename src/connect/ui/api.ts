@@ -4,7 +4,7 @@ import { Hono } from 'hono'
 import { knownLivestreams } from '../../utils/feed/known-livestreams.ts'
 import { natsUrl, natsUser } from '../env.ts'
 import { currentFeed, currentFeedReport } from '../feed/current-feed.ts'
-import { buildFeedCatalog } from '../feed/feed-catalog.ts'
+import { buildFeedCatalog, feedItemWithoutMedia } from '../feed/feed-catalog.ts'
 import { sampleMonitor } from './cluster.ts'
 import {
 	availableStages,
@@ -19,7 +19,7 @@ import {
 import { errorMessage } from './json.ts'
 import { foldOnAir, nameOnAirStations } from './on-air.ts'
 import { DEFAULT_TAIL_FILTER, STATS_POLL_MS, TAIL_CAP_MS, TAIL_IDLE_MS } from './policy.ts'
-import { filterRejections, mergeRejections, parseRejection } from './rejections.ts'
+import { filterRejections, mergeRejections, nameRejections, parseRejection } from './rejections.ts'
 import { readRetained } from './retained.ts'
 import { currentConnection, rejectionLog } from './session.ts'
 import { buildUserRows, parseUsersConf } from './users-conf.ts'
@@ -81,6 +81,14 @@ api.get('/feed/catalog', (c) => {
 	return c.json({ ...currentFeedReport(), note: catalog.note, entries: catalog.entries })
 })
 
+api.get('/feed/item', (c) => {
+	const id = c.req.query('id')
+	if (!id) return c.json({ error: 'id is required' }, 400)
+	const item = feedItemWithoutMedia(currentFeed(), id)
+	if (!item) return c.json({ error: 'not in feed' }, 404)
+	return c.json(item)
+})
+
 api.get('/cluster', async (c) => c.json((await loadMonitor()).cluster))
 
 api.get('/connections', async (c) => {
@@ -136,7 +144,10 @@ api.get('/rejections', async (c) => {
 		error = retained.error
 		retainedRows = retained.messages.map((message) => parseRejection(message.text, message.subject, message.at))
 	}
-	const rows = filterRejections(mergeRejections([...rejectionLog.list(), ...retainedRows]), institution)
+	const rows = nameRejections(
+		filterRejections(mergeRejections([...rejectionLog.list(), ...retainedRows]), institution),
+		knownLivestreams(currentFeed())
+	)
 	const failure = error ?? rejectionLog.liveError()
 	const note = rows.length === 0 && !failure ? 'no rejection on feedback.>' : null
 	return c.json({ at, error: failure, note, institution, rejections: rows })

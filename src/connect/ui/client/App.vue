@@ -55,6 +55,14 @@ const clusterLine = computed(() => {
 	return `${name} · ${leader} · ${reachable}/${size}`
 })
 
+const clusterDot = computed(() => {
+	if (clusterError.value && !cluster.value?.nodes.length) return 'bg-danger'
+	if (!cluster.value) return 'bg-muted'
+	const reachable = cluster.value.nodes.filter((node) => node.reachable).length
+	const size = cluster.value.clusterSize ?? cluster.value.nodes.length
+	return reachable < size || !cluster.value.leader ? 'bg-warning' : 'bg-ok'
+})
+
 const load = async (): Promise<void> => {
 	if (document.hidden) return
 	try {
@@ -116,9 +124,9 @@ onUnmounted(() => {
 		>
 			Skip to content
 		</a>
-		<header class="shrink-0 border-b border-border px-4 pt-3 pb-0">
-			<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-				<div class="flex min-w-0 items-center gap-4">
+		<header class="shrink-0 border-b border-border px-4">
+			<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+				<div class="flex min-w-0 items-center gap-4 py-3">
 					<RouterLink
 						to="/"
 						class="inline-flex min-w-0 items-center gap-2 text-base font-semibold whitespace-nowrap text-heading"
@@ -162,60 +170,61 @@ onUnmounted(() => {
 						docs
 					</a>
 				</div>
-				<div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 sm:justify-end">
-					<p
-						class="max-w-full min-w-0 truncate font-mono text-sm tabular-nums sm:text-right"
-						:class="clusterError && !cluster?.nodes.length ? 'text-warning' : 'text-muted'"
+				<nav class="-mb-px flex flex-wrap self-stretch font-mono text-sm" aria-label="Boards">
+					<RouterLink
+						v-for="item in nav"
+						:key="item.to"
+						:to="item.to"
+						class="flex shrink-0 items-center border-b-2 border-transparent px-3 py-2 whitespace-nowrap text-muted hover:text-heading"
+						exact-active-class="!border-link !text-heading"
 					>
-						{{ clusterLine }}
-					</p>
-					<div v-if="showZones || showStages" class="flex shrink-0 items-center gap-2">
-						<label v-if="showZones" class="flex items-center gap-1.5 font-mono text-xs text-muted">
-							<span>zone</span>
-							<select
-								class="cursor-pointer border border-border bg-canvas px-1.5 py-1 font-mono text-sm text-heading hover:border-[#444444] disabled:cursor-default disabled:opacity-40"
-								:value="meta?.zone ?? ''"
-								:disabled="!canSwitch"
-								@change="onSwitch($event, 'zone')"
-							>
-								<option v-for="name in meta?.zones ?? []" :key="name" :value="name">{{ name }}</option>
-							</select>
-						</label>
-						<label v-if="showStages" class="flex items-center gap-1.5 font-mono text-xs text-muted">
-							<span>stage</span>
-							<select
-								class="cursor-pointer border border-border bg-canvas px-1.5 py-1 font-mono text-sm text-heading hover:border-[#444444] disabled:cursor-default disabled:opacity-40"
-								:value="meta?.stage ?? ''"
-								:disabled="!canSwitch"
-								@change="onSwitch($event, 'stage')"
-							>
-								<option v-for="name in meta?.stages ?? []" :key="name" :value="name">{{ name }}</option>
-							</select>
-						</label>
-					</div>
+						{{ item.label }}
+					</RouterLink>
+				</nav>
+				<div v-if="showZones || showStages" class="ml-auto flex shrink-0 items-center gap-2 py-2">
+					<label v-if="showZones" class="flex items-center gap-1.5 font-mono text-xs text-muted">
+						<span>zone</span>
+						<select
+							class="cursor-pointer border border-border bg-canvas px-1.5 py-1 font-mono text-sm text-heading hover:border-[#444444] disabled:cursor-default disabled:opacity-40"
+							:value="meta?.zone ?? ''"
+							:disabled="!canSwitch"
+							@change="onSwitch($event, 'zone')"
+						>
+							<option v-for="name in meta?.zones ?? []" :key="name" :value="name">{{ name }}</option>
+						</select>
+					</label>
+					<label v-if="showStages" class="flex items-center gap-1.5 font-mono text-xs text-muted">
+						<span>stage</span>
+						<select
+							class="cursor-pointer border border-border bg-canvas px-1.5 py-1 font-mono text-sm text-heading hover:border-[#444444] disabled:cursor-default disabled:opacity-40"
+							:value="meta?.stage ?? ''"
+							:disabled="!canSwitch"
+							@change="onSwitch($event, 'stage')"
+						>
+							<option v-for="name in meta?.stages ?? []" :key="name" :value="name">{{ name }}</option>
+						</select>
+					</label>
 				</div>
 			</div>
-			<nav class="mt-3 flex flex-wrap gap-1 font-mono text-sm" aria-label="Boards">
-				<RouterLink
-					v-for="item in nav"
-					:key="item.to"
-					:to="item.to"
-					class="shrink-0 px-3 py-2 whitespace-nowrap text-muted hover:text-heading"
-					exact-active-class="!text-heading"
-				>
-					{{ item.label }}
-				</RouterLink>
-			</nav>
 		</header>
 		<main id="main" class="min-h-0 flex-1 overflow-auto px-4 py-5">
 			<RouterView />
 		</main>
-		<footer class="shrink-0 border-t border-border px-4 py-2 font-mono text-xs text-muted">
-			<span>http poll 8s</span>
-			<span> · tail {{ tailPhase }}</span>
-			<span> · idle 2m</span>
-			<span> · cap 30m</span>
-			<span v-if="meta"> · {{ meta.user }} · {{ meta.monitor }}</span>
+		<footer
+			class="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-border px-4 py-2 font-mono text-xs text-muted"
+		>
+			<p>
+				<span>http poll 8s</span>
+				<span> · tail {{ tailPhase }}</span>
+				<span v-if="meta"> · {{ meta.user }}</span>
+			</p>
+			<p
+				class="flex min-w-0 items-center gap-2 tabular-nums"
+				:class="clusterError && !cluster?.nodes.length ? 'text-warning' : ''"
+			>
+				<span class="status-dot inline-block h-2 w-2 shrink-0" :class="clusterDot" aria-hidden="true"></span>
+				<span class="truncate">{{ clusterLine }}</span>
+			</p>
 		</footer>
 	</div>
 </template>

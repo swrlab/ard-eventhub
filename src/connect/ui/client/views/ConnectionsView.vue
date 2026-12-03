@@ -156,7 +156,10 @@ const setScope = (scope: 'local' | 'all'): void => {
 							<td>{{ formatAge(row.connectedAt, now) }}</td>
 							<td>{{ formatAge(row.lastActivity, now) }}</td>
 							<td>{{ row.mqttClient || row.name || '—' }}</td>
-							<td class="max-w-md break-all">{{ row.subscriptions.length ? row.subscriptions.join(' ') : '—' }}</td>
+							<td class="max-w-md break-all">
+								<p v-for="(subject, index) in row.subscriptions" :key="`${index}-${subject}`">{{ subject }}</p>
+								<p v-if="!row.subscriptions.length">—</p>
+							</td>
 						</tr>
 					</tbody>
 				</table>

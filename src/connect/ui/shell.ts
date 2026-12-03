@@ -83,6 +83,9 @@ export const renderShell = (useHmr: boolean, manifest: Record<string, unknown> |
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>ARD Eventhub Connect</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${assets}
 </head>
 <body>

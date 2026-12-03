@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { RejectionsReport } from '#types'
+import type { Rejection, RejectionsReport } from '#types'
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { formatClock } from '../format'
+import { tailRoute } from '../tail-state'
 import { usePoll } from '../use-poll'
 
 const route = useRoute()
@@ -25,6 +26,24 @@ const { data, error, loading } = usePoll<RejectionsReport>(() => {
  * @returns Indented JSON, or the text
  */
 const pretty = (event: unknown): string => (typeof event === 'string' ? event : JSON.stringify(event, null, 2))
+
+/**
+ * Station name as on the on-air board: publisher title, then institution title.
+ * @param row - Board row
+ * @returns Name for the first line, which links to the tail
+ */
+const nameOf = (row: Rejection): string => row.publisherTitle ?? row.institutionTitle ?? 'not in feed'
+
+/**
+ * Second line under the name: the institution title, or its URN when the feed has no title for it.
+ * @param row - Board row
+ * @returns Institution text, or null when the name already is the institution
+ */
+const subOf = (row: Rejection): string | null => {
+	if (row.publisherTitle) return row.institutionTitle ?? row.institutionId
+	if (row.institutionTitle) return null
+	return row.institutionId
+}
 
 const apply = (): void => {
 	const value = draft.value.trim()
@@ -65,7 +84,8 @@ const clearFilter = (): void => {
 					<thead>
 						<tr>
 							<th>time</th>
-							<th>institution</th>
+							<th>station</th>
+							<th>event</th>
 							<th>errors</th>
 						</tr>
 					</thead>
@@ -75,7 +95,24 @@ const clearFilter = (): void => {
 							:key="`${row.created}|${row.subject ?? ''}|${JSON.stringify(row.errors)}`"
 						>
 							<td class="whitespace-nowrap">{{ formatClock(row.created) }}</td>
-							<td class="max-w-xs break-all">{{ row.institutionId ?? '—' }}</td>
+							<td class="max-w-xs">
+								<p v-if="row.livestreamId" class="font-sans text-sm font-medium">
+									<RouterLink
+										class="text-link hover:text-heading"
+										:to="tailRoute(row.livestreamId)"
+										:title="row.livestreamId"
+									>
+										{{ nameOf(row) }}
+									</RouterLink>
+								</p>
+								<p v-else class="font-sans text-sm text-muted">no livestream</p>
+								<p v-if="subOf(row)" class="text-xs break-all text-muted/80">{{ subOf(row) }}</p>
+							</td>
+							<td class="max-w-sm">
+								<p class="whitespace-nowrap">{{ row.eventType ?? '—' }}</p>
+								<p v-if="row.title" class="font-sans text-sm">{{ row.title }}</p>
+								<p v-if="row.artist" class="font-sans text-xs text-muted">{{ row.artist }}</p>
+							</td>
 							<td class="max-w-xl break-all">
 								<p v-if="!row.errors.length">—</p>
 								<p v-for="item in row.errors" :key="`${item.path}|${item.message}`">

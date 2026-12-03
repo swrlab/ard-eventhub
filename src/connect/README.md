@@ -59,10 +59,10 @@ The process connects as `NATS_USER` (local sops uses `svc-eventhub-connect`) wit
 
 Panels:
 
-- **On-air.** Last retained message per `radio.{livestream}`, oldest last-event first.
-- **Feed.** The snapshot this process is authorizing with, plus the `allowed-livestreams.json` overlay, as one list (`knownLivestreams`). A feed row's id is the item `externalId`, the livestream URN publishers send, not the fusion id. Overlay rows are topics absent from the core feed. They add a publish permission: `publisherId` must be one of the entry's `publisherIds`, and the institution is still that publisher's house in the feed. A topic with several publishers gets one row per publisher. The livestream title opens that station's tail.
+- **On-air.** Last retained message per `radio.{livestream}`, oldest last-event first. One row per station: a status dot (ok up to 5 minutes, stale up to 30, then silent), the publisher title with its institution, now playing, next, and the control flag. `radio.data` and the livestream URN are not shown. The station name opens the tail for that livestream (`radio/{livestream}/#`).
+- **Feed.** The snapshot this process is authorizing with, plus the `allowed-livestreams.json` overlay, as one list (`knownLivestreams`). A feed row's id is the item `externalId`, the livestream URN publishers send, not the fusion id. Overlay rows are topics absent from the core feed. They add a publish permission: `publisherId` must be one of the entry's `publisherIds`, and the institution is still that publisher's house in the feed. A topic with several publishers gets one row per publisher. The livestream title opens that station's tail. `json` on a feed row shows that feed item from `/api/feed/item?id=<livestream URN>`, without `images`, `image`, and `binaries`. Overlay rows have no feed item. The connections board lists each subscription on its own line.
 - **Connections.** Users from `NATS_USERS_CONF` (default `infra/nats/nats-users.conf`) plus `/connz`. Usernames and allow-lists only. Each zone only sees its own NATS node, so the browser also reads `/api/connections` from every other zone in `AVAILABLE_ZONES` on the same stage and merges them. `local` counts sockets on this zone's node, `total` counts every zone that answered. A zone that does not answer within 5 seconds is marked in the zone line and left out of `total`. Locally, without `ZONE` and `STAGE`, only the own report is read.
-- **Rejections.** Retained `feedback.>` plus what arrived while this process was up. `?institution=` filters one house. Each row expands to the rejected event as JSON.
+- **Rejections.** Retained `feedback.>` plus what arrived while this process was up. `?institution=` filters one house. Each row names the station as on-air does (publisher and institution title from the feed, linked to its tail), shows the event type with title and artist, and expands to the rejected event as JSON.
 - **Cluster.** `/varz`, `/connz`, `/routez`, `/jsz`, sampled until each node behind the monitor URL has answered. Each machine's monitor is its own pod, so peers on other machines have no stats. They come from `/routez` remote names and raft replicas: a live route shows `routed · not sampled`, and a raft peer without a route shows `unreachable`. Only the meta leader reports raft replicas, so the raft section appears only on the machine whose node currently leads.
 - **Tail.** Default filter `radio/+/track/playing` (MQTT). The page rewrites that to the NATS subject `radio.*.track.playing` and shows the subject under the field. Incoming frames are shown as MQTT topics. The browser opens NATS WebSocket as `sub-ui` (no password) and subscribes itself. Closes after 2 minutes with no click, key, or scroll, and after 30 minutes even if someone is still there. Every frame is shown, and the page keeps the newest 200. Reopening is a click.
 
@@ -70,7 +70,9 @@ Panels:
 
 `AVAILABLE_ZONES` and `AVAILABLE_STAGES` are comma-separated lists for the header dropdowns. Clusters set `bad,mnz,stg` and `dev,test,prod`. Empty hides them. `/api/*` sends CORS headers only to `https://eventhub-connect-<zone>-<stage>.<domain>`, where the zone is in `AVAILABLE_ZONES`, the stage is this process's `STAGE`, and the domain is the one the request came in on. Other origins get no CORS header.
 
-Tail limits are also in the page footer.
+The footer shows the poll interval, the tail state, the browser user, and the cluster line (name, leader, reachable nodes).
+
+The tab icon is colored by `STAGE`: dev red, test orange, prod green, and ARD blue when `STAGE` is unset. The shell links `/favicon.svg` plus PNG fallbacks for Safari, which ignores SVG icons: `/favicon-32.png` (also served as `/favicon.ico`) and the 180px `/apple-touch-icon.png`. The files are in [`ui/favicons/`](ui/favicons/); the PNGs are exports of the Figma favicon component.
 
 ## MCP
 
