@@ -31,7 +31,8 @@ export default defineConfig({
 		base: '/ard-eventhub',
 	},
 	theme: {
-		accent: 'rgb(29, 11, 64)', // a named preset or any CSS color
+		// dark mode needs a lighter tint of the same purple, or accent text vanishes on black
+		accent: { light: 'rgb(29, 11, 64)', dark: 'rgb(176, 147, 236)' },
 		radius: 'none', // none | sm | md | lg
 		mode: 'dark', // system | light | dark
 		fonts: {
@@ -49,13 +50,14 @@ export default defineConfig({
 		asyncapi({
 			spec: './asyncapi.json',
 			route: '/events',
+			playground: false, // no try this widget
 		}),
 	],
 	navigation: {
 		tabs: [
 			{ label: 'Docs', path: '/', href: '/' },
 			{ label: 'OpenAPI (EOL)', path: '/api', href: '/api' },
-			{ label: 'Events', path: '/events', href: '/events' },
+			{ label: 'MQTT Events', path: '/events', href: '/events' },
 		],
 		featured: [
 			{
@@ -70,7 +72,7 @@ export default defineConfig({
 			},
 			{
 				label: 'Confluence',
-				href: 'https://confluence.ard.de/x/il8uGw',
+				href: 'https://confluence.ard.de/x/jSTnKg',
 				icon: 'book-open-text',
 			},
 		],
