@@ -20,7 +20,7 @@ Important places to go ahead:
 - The [ard-eventhub](https://github.com/swrlab/ard-eventhub) repository
 - Our [Quickstart](docs/user/quickstart.md) documentation
 - The full docs on [swrlab.github.io/ard-eventhub](https://swrlab.github.io/ard-eventhub/)
-- Internal documentation in [Confluence](https://confluence.ard.de/x/il8uGw)
+- Internal documentation in [Confluence](https://confluence.ard.de/x/jSTnKg)
 
 Local docs commands:
 
