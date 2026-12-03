@@ -14,6 +14,7 @@ import {
 	tailTopicFromQuery,
 } from '../../policy.ts'
 import { formatClock } from '../format'
+import { tailLine } from '../tail-line'
 import { tailPhase } from '../tail-state'
 
 /** Read-only browser user from nats-users.conf. No password. Publish still requires both. */
@@ -37,6 +38,8 @@ const connecting = ref(false)
 const events = ref<TailEvent[]>([])
 const dropped = ref(0)
 const copied = ref<number | null>(null)
+/** Row display: full JSON body, or one line of type, title, artist. */
+const view = ref<'json' | 'line'>('json')
 
 let nc: NatsConnection | null = null
 let sub: Subscription | null = null
@@ -300,6 +303,19 @@ onUnmounted(stop)
 			>
 				{{ preset.label }}
 			</button>
+			<span class="ml-auto flex gap-2">
+				<button
+					v-for="mode in ['json', 'line'] as const"
+					:key="mode"
+					type="button"
+					class="press"
+					:class="view === mode ? 'text-link' : ''"
+					:aria-pressed="view === mode"
+					@click="view = mode"
+				>
+					{{ mode }}
+				</button>
+			</span>
 		</div>
 		<p v-if="wide && !closeMessage" class="mb-3 font-mono text-sm text-warning">
 			Der Filter ist sehr weit gefasst. Ab 20 Meldungen pro Sekunde lässt die Ansicht welche aus und markiert sie.
@@ -309,7 +325,16 @@ onUnmounted(stop)
 		<p v-if="!events.length && !closeMessage && !live" class="font-mono text-sm text-muted">
 			{{ connecting ? 'connecting' : 'not watching' }}
 		</p>
-		<ol class="min-h-0 flex-1 space-y-4 overflow-auto">
+		<ol v-if="view === 'line'" class="min-h-0 flex-1 overflow-auto font-mono text-xs leading-6">
+			<li v-for="(item, index) in events" :key="`${item.at}-${index}`" class="flex gap-3 border-b border-border">
+				<span class="shrink-0 text-muted/80">{{ formatClock(item.at) }}</span>
+				<span class="truncate text-text" :title="natsSubjectToMqttTopic(item.subject)">{{
+					tailLine(item.payload)
+				}}</span>
+				<span v-if="item.sampled" class="shrink-0 text-warning">sampled</span>
+			</li>
+		</ol>
+		<ol v-else class="min-h-0 flex-1 space-y-4 overflow-auto">
 			<li v-for="(item, index) in events" :key="`${item.at}-${index}`" class="border-b border-border pb-3">
 				<div class="mb-1 flex items-baseline justify-between gap-3">
 					<p class="font-mono text-xs text-muted/80">
