@@ -1,0 +1,29 @@
+# Radar, a read-only cluster viewer, one per machine and shared by every stage. It has no
+# authentication, so it stays a ClusterIP Service: just k8s-radar port-forwards it with the host's
+# kubeconfig. Nothing here is machine specific.
+# Hand-written from `helm template radar skyhook/radar --version 1.20.2`. Diff against a fresh render
+# when bumping the image.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: radar
+
+resources:
+  - namespace.yaml
+  - network-policies.yaml
+  - rbac.yaml
+  - deployment.yaml
+  - service.yaml
+
+components:
+  - ../../components/registry-pull
+
+configMapGenerator:
+  # Empty operator settings, as the chart ships them. Radar reads the file at startup.
+  - name: radar-operator-settings
+    literals:
+      - 'settings.json={"version": 1}'
+
+labels:
+  - pairs:
+      app.kubernetes.io/instance: radar

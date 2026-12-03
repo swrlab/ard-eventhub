@@ -1,6 +1,6 @@
 # Kubernetes bundles under infra/kubernetes/clusters/<host>. Hosts are the friendly names or aliases
 # from infra/nixos/hosts.toml, and every recipe passes that host's kubeconfig (keys/<host>-k3s-cert.yaml)
-# explicitly instead of trusting the current context. A part (traefik, registry, observability, beszel,
+# explicitly instead of trusting the current context. A part (traefik, registry, observability, beszel, radar,
 # eventhub-dev, eventhub-test, eventhub-prod) selects objects by label app.kubernetes.io/instance.
 # Each recipe decrypts the sops files kustomize reads, downloads the ARD root CA, runs kustomize, then
 # deletes both.
@@ -62,7 +62,7 @@ k8s-build-dryrun:
 		echo "ok $(basename "$dir")"
 	done
 
-# show what applying a host bundle would change (part: traefik, registry, observability, beszel, eventhub-dev, eventhub-test, eventhub-prod)
+# show what applying a host bundle would change (part: traefik, registry, observability, beszel, radar, eventhub-dev, eventhub-test, eventhub-prod)
 [group('K3S')]
 k8s-diff host part='':
 	#!/usr/bin/env bash
@@ -79,7 +79,7 @@ k8s-diff host part='':
 	if [[ $diff_status -gt 1 ]]; then exit $diff_status; fi
 	if [[ $diff_status -eq 1 ]]; then exit 1; fi
 
-# apply a host bundle, or one part of it (traefik, registry, observability, beszel, eventhub-dev, eventhub-test, eventhub-prod)
+# apply a host bundle, or one part of it (traefik, registry, observability, beszel, radar, eventhub-dev, eventhub-test, eventhub-prod)
 [confirm('Apply to this host? Type yes...')]
 [group('K3S')]
 k8s-apply host part='':
@@ -121,5 +121,36 @@ k8s-logs-mcp host='':
 		echo "${host}: http://127.0.0.1:${port}/mcp"
 		kubectl --kubeconfig "keys/${host}-k3s-cert.yaml" -n observability \
 			port-forward service/victoria-logs-mcp "${port}:http" &
+	done
+	wait
+
+# forward the in-cluster Radar of one host, or every host when empty, to a fixed local port per host
+[group('K3S')]
+k8s-radar host='':
+	#!/usr/bin/env bash
+	set -euo pipefail
+	# One fixed local port per host so all three can run at once. 9280 stays free for just radar.
+	port_for() {
+		case "$1" in
+			eventhub-connect-bad) echo 9281 ;;
+			eventhub-connect-mnz) echo 9282 ;;
+			eventhub-connect-stg) echo 9283 ;;
+			*)
+				echo "no local Radar port for $1" >&2
+				return 1
+				;;
+		esac
+	}
+	if [[ -n {{ quote(host) }} ]]; then
+		hosts=$(just --quiet _nix-alias-to-friendly-name {{ quote(host) }})
+	else
+		hosts=$(just --quiet _nix-list-friendly-names)
+	fi
+	trap 'kill $(jobs -p) 2>/dev/null' EXIT
+	for host in $hosts; do
+		port=$(port_for "$host")
+		echo "${host}: http://localhost:${port}"
+		kubectl --kubeconfig "keys/${host}-k3s-cert.yaml" -n radar \
+			port-forward service/radar "${port}:http" &
 	done
 	wait

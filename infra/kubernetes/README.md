@@ -8,6 +8,7 @@ Three machines, one k3s cluster each. The clusters are not joined. Each machine 
 | `registry`      | zot, shared by every stage               |
 | `observability` | Vector, VictoriaLogs, logs MCP, shared   |
 | `beszel`        | Beszel hub and agent, shared             |
+| `radar`         | Read-only cluster viewer, shared         |
 | `eventhub-dev`  | NATS and eventhub-connect, one per stage |
 | `eventhub-test` | NATS and eventhub-connect, one per stage |
 | `eventhub-prod` | NATS and eventhub-connect, one per stage |
@@ -36,6 +37,7 @@ The zone and stage name the public hostname, and its first label (`eventhub-conn
 | Registry (TLS)       | 5000      | 5000, shared             |
 | Beszel hub UI (TLS)  | 8090      | 8081, shared             |
 | Beszel agent         | 45876     | 45876, host network      |
+| Radar                | 9280      | none, port-forward only  |
 
 NATS client and monitor ports stay inside the cluster. Everything with TLS uses the stage certificate; the shared registry and Beszel use the dev one.
 
@@ -82,3 +84,14 @@ Pods pull through the cluster address. Only Traefik's TLS port faces the network
 ## Local development
 
 No local cluster. `just nats-up` runs one NATS from [`infra/nats/nats-dev.conf`](../nats/nats-dev.conf).
+
+## Radar
+
+Every machine runs [Radar](https://radarhq.io/docs/configuration/in-cluster.md) in namespace `radar`. It has no login, so it gets no IngressRoute and a NetworkPolicy keeps other pods out. Its ClusterRole is read-only and leaves out Secrets, exec, port-forward, and Helm writes. Anyone who can port-forward sees what that role allows.
+
+```sh
+just k8s-radar        # all hosts, one local port each
+just k8s-radar bad    # one host
+```
+
+`just radar <host>` runs the Radar CLI on your machine instead, with your kubeconfig's permissions. The manifests are hand-written from the Helm chart; render the chart at the new version and diff when bumping the image.

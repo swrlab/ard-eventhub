@@ -11,6 +11,7 @@ resources:
   - ../../services/registry
   - ../../services/observability
   - ../../services/beszel
+  - ../../services/radar
   - ../../environments/dev
   - ../../environments/test
   - ../../environments/prod

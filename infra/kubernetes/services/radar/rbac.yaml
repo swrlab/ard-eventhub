@@ -1,0 +1,92 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: radar
+---
+# Read-only. Radar has no auth here, so everyone who can port-forward acts as this ServiceAccount.
+# The chart's ClusterRole trimmed to the APIs k3s serves: no Secrets, no exec, no port-forward, no
+# Helm writes, no third-party CRD groups except Traefik.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: radar
+rules:
+  - apiGroups: ['']
+    resources:
+      - pods
+      - services
+      - configmaps
+      - events
+      - namespaces
+      - nodes
+      - persistentvolumes
+      - persistentvolumeclaims
+      - serviceaccounts
+      - endpoints
+      - limitranges
+      - resourcequotas
+    verbs: ['get', 'list', 'watch']
+  # Log viewer.
+  - apiGroups: ['']
+    resources: ['pods/log']
+    verbs: ['get']
+  - apiGroups: ['discovery.k8s.io']
+    resources: ['endpointslices']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['policy']
+    resources: ['poddisruptionbudgets']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['storage.k8s.io']
+    resources: ['storageclasses']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['apps']
+    resources: ['deployments', 'daemonsets', 'statefulsets', 'replicasets', 'controllerrevisions']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['networking.k8s.io']
+    resources: ['ingresses', 'ingressclasses', 'networkpolicies']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['scheduling.k8s.io']
+    resources: ['priorityclasses']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['node.k8s.io']
+    resources: ['runtimeclasses']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['coordination.k8s.io']
+    resources: ['leases']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['batch']
+    resources: ['jobs', 'cronjobs']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['autoscaling']
+    resources: ['horizontalpodautoscalers']
+    verbs: ['get', 'list', 'watch']
+  # Capability detection: Radar asks what it may do and hides the rest.
+  - apiGroups: ['authorization.k8s.io']
+    resources: ['selfsubjectaccessreviews']
+    verbs: ['create']
+  # CPU and memory from the k3s metrics-server.
+  - apiGroups: ['metrics.k8s.io']
+    resources: ['pods', 'nodes']
+    verbs: ['get', 'list']
+  - apiGroups: ['apiextensions.k8s.io']
+    resources: ['customresourcedefinitions']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['apiregistration.k8s.io']
+    resources: ['*']
+    verbs: ['get', 'list', 'watch']
+  # IngressRoutes of connect, the registry, and the Beszel hub.
+  - apiGroups: ['traefik.io', 'traefik.containo.us']
+    resources: ['*']
+    verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: radar
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: radar
+subjects:
+  - kind: ServiceAccount
+    name: radar
