@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0-beta.4] - 2026-12-03
+
 ### Added
 
 - feat: `MQTT_BROKER_URL` accepts a comma-separated zone list; ingest keeps one connection and fails over when the current gateway drops
