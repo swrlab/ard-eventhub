@@ -31,11 +31,12 @@ const connections = computed(() => {
 	return rows
 })
 
-const permitted = (user: ZoneUserRow): string => {
-	if (user.institutions.length > 0) return user.institutions.join(' ')
-	if (user.allows.length > 0) return user.allows.join(' ')
-	return '—'
-}
+/**
+ * What a user may publish or read: its institutions, else its allowed subjects.
+ * @param user - Configured user row
+ * @returns One entry per line, empty when the user has neither
+ */
+const permitted = (user: ZoneUserRow): string[] => (user.institutions.length > 0 ? user.institutions : user.allows)
 
 const toggleUser = (username: string): void => {
 	const query = { ...route.query }
@@ -106,7 +107,10 @@ const setScope = (scope: 'local' | 'all'): void => {
 							<td :class="user.local === 0 ? 'text-muted/60' : ''">{{ user.local }}</td>
 							<td :class="user.total === 0 ? 'text-muted/60' : ''">{{ user.total }}</td>
 							<td>{{ user.connectionTypes.length ? user.connectionTypes.join(' ') : 'any' }}</td>
-							<td class="max-w-md break-all">{{ permitted(user) }}</td>
+							<td class="max-w-md break-all">
+								<p v-for="(entry, index) in permitted(user)" :key="`${index}-${entry}`">{{ entry }}</p>
+								<p v-if="!permitted(user).length">—</p>
+							</td>
 						</tr>
 					</tbody>
 				</table>
