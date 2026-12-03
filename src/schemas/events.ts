@@ -400,28 +400,13 @@ export const eventV1PostBody = z
 		description: '**Please also note the details in the `POST /events/v1` endpoint above!**',
 	})
 
-/**
- * Whether an RT+ content-type id is allowed (0–53 and 56–63; 54 and 55 are reserved).
- * @param id - Candidate RT+ content type
- * @returns True when the id is in the allowlist
- */
-const isAllowedRtdlplusId = (id: number): boolean => (id >= 0 && id <= 53) || (id >= 56 && id <= 63)
-
-const rtdlplusId = z
-	.number()
-	.int()
-	.min(0)
-	.max(63)
-	.refine(isAllowedRtdlplusId, { message: 'RT+ content type ids 54 and 55 are reserved' })
-
 const radioDataClassicItem = {
-	id: z.literal(0),
 	value: z.string(),
 	description: z.string().optional(),
 }
 
 /**
- * One radiotext / dynamic-label / RT+ field inside a radio.data event.
+ * One radiotext or dynamic-label field inside a radio.data event.
  */
 const radioDataItem = z.discriminatedUnion('type', [
 	z
@@ -434,14 +419,6 @@ const radioDataItem = z.discriminatedUnion('type', [
 		.object({
 			type: z.literal('dynlabel'),
 			...radioDataClassicItem,
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal('rtdlplus'),
-			id: rtdlplusId,
-			value: z.string(),
-			description: z.string().optional(),
 		})
 		.strict(),
 ])
@@ -462,11 +439,19 @@ export const eventV1RadioControlPostBody = z
 		validUntil: iso8601Timestamp.optional().meta({
 			description: 'Backstop TTL. Receivers drop the state when it passes. Omit for states with no natural expiry.',
 		}),
-		name: z.string().meta({
-			description: 'Control element identifier (TA, TP, EON, Regio, …). Not an enum — new functions need no release.',
+		name: requiredEnum(['TA', 'REGIO']).meta({
+			description: 'Control element identifier.',
 			examples: ['TA'],
 		}),
-		state: z.boolean().meta({ description: 'New control state', examples: [true] }),
+		state: z
+			.object({
+				isActive: z.boolean().meta({ description: 'Whether the control element is on', examples: [true] }),
+				details: z.string().optional().meta({
+					description: 'Optional free-text detail for this control element.',
+				}),
+			})
+			.strict()
+			.meta({ description: 'New control state' }),
 		services: z.array(servicesUrn).meta({
 			description: 'URN-only service identifiers (Connect / MQTT)',
 		}),
@@ -501,7 +486,7 @@ export const eventV1RadioDataPostBody = z
 				examples: [8],
 			}),
 		data: z.array(radioDataItem).meta({
-			description: 'Radiotext, dynamic label, and RT+/DL+ fields. Any combination, any length.',
+			description: 'Radiotext and dynamic label fields. Any combination, any length.',
 		}),
 		services: z.array(servicesUrn).meta({
 			description: 'URN-only service identifiers (Connect / MQTT)',

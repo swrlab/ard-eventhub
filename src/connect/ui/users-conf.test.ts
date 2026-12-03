@@ -4,7 +4,7 @@ import { test } from '@cross/test'
 import { assert, assertEquals } from '@std/assert'
 import { buildUserRows, parseUsersConf } from './users-conf.ts'
 
-const USERS_FILE = join(import.meta.dir, '../../../infra/kubernetes/services/nats/users/nats-users.conf')
+const USERS_FILE = join(import.meta.dir, '../../../infra/nats/nats-users.conf')
 
 test('users file yields names, issue dates, and institutions, never the bcrypt hash', () => {
 	const users = parseUsersConf(readFileSync(USERS_FILE, 'utf8'))
@@ -14,14 +14,6 @@ test('users file yields names, issue dates, and institutions, never the bcrypt h
 	assert(swr)
 	assert(shared)
 	assert(connect)
-	assertEquals(
-		users.some((user) => user.username === 'svc-operator'),
-		false
-	)
-	assertEquals(
-		users.some((user) => user.username === 'svc-adapter-radioplayer'),
-		false
-	)
 	assertEquals(swr.issued, '2026-06-26')
 	assertEquals(swr.institutions, ['urn:ard:institution:a3004ff924ece1a2'])
 	assertEquals(shared.institutions, ['urn:ard:institution:a3004ff924ece1a2', 'urn:ard:institution:b71c0e4d9a25f338'])

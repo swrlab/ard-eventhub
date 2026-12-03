@@ -1,4 +1,5 @@
-# One nats-users.conf for every stage and local NATS. Parents already generate ConfigMap `nats`.
+# One nats-users.conf for every stage, decrypted from nats-users.sops.conf by `just k8s-*`.
+# Local NATS uses infra/nats/nats-users.conf. Parents already generate ConfigMap `nats`.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 

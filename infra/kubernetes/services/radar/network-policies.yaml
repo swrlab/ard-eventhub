@@ -1,0 +1,9 @@
+# Nothing in the cluster may connect to Radar. kubectl port-forward enters the pod's network
+# namespace through the kubelet, so NetworkPolicy does not apply to it and just k8s-radar still works.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+spec:
+  podSelector: {}
+  policyTypes: ['Ingress']

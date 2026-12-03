@@ -1,4 +1,4 @@
-import type { RateWindow, TailClock, TailCloseReason } from '#types'
+import type { TailClock, TailCloseReason } from '#types'
 import { mqttTopicToNatsSubject, natsSubjectToMqttTopic } from '../../utils/nats/subjects.ts'
 
 /**
@@ -17,9 +17,6 @@ export const TAIL_IDLE_MS = 2 * 60 * 1000
 
 /** Close a tail this long after open, even if the operator is still there. */
 export const TAIL_CAP_MS = 30 * 60 * 1000
-
-/** Forwarded frames per tail per second. The rest are dropped and marked sampled. */
-export const TAIL_MAX_PER_SECOND = 20
 
 /** Narrower than `radio/#`. Cyclic `radio/+/data` must not be the default. */
 export const DEFAULT_TAIL_FILTER = 'radio/+/track/playing'
@@ -55,26 +52,6 @@ export const tailCloseMessage = (reason: TailCloseReason): string => {
 		case 'denied':
 			return 'live tail stopped, this user cannot subscribe to that subject'
 	}
-}
-
-/**
- * Accept one inbound frame into the per-tail rate window.
- * @param rate - Window state
- * @param now - Current time in ms
- * @returns Next window, whether to forward, and whether this tail has dropped frames
- */
-export const admitTailEvent = (
-	rate: RateWindow,
-	now: number
-): { rate: RateWindow; forward: boolean; sampled: boolean } => {
-	const fresh: RateWindow =
-		now - rate.windowStart >= 1000 ? { windowStart: now, forwarded: 0, dropped: rate.dropped } : rate
-	if (fresh.forwarded >= TAIL_MAX_PER_SECOND) {
-		const next: RateWindow = { ...fresh, dropped: fresh.dropped + 1 }
-		return { rate: next, forward: false, sampled: true }
-	}
-	const next: RateWindow = { ...fresh, forwarded: fresh.forwarded + 1 }
-	return { rate: next, forward: true, sampled: next.dropped > 0 }
 }
 
 const RADIO_FILTER_RE = /^radio(\.[A-Za-z0-9_:*.>-]+)?$/
@@ -177,3 +154,35 @@ export const parseAllowCidrs = (raw: string): string[] =>
 		.split(',')
 		.map((entry) => entry.trim())
 		.filter((entry) => entry.length > 0)
+
+/**
+ * The origin of another zone's operator UI, so that page may read this API across origins.
+ * UI hosts are `eventhub-connect-<zone>-<stage>.<domain>`. The origin must name a configured zone and this
+ * process's stage, and it must sit on the same domain as the request host. Any other origin gets no CORS header.
+ * @param origin - `Origin` request header
+ * @param requestHost - Hostname this request was sent to, without a port
+ * @param zones - Configured zones (`AVAILABLE_ZONES`)
+ * @param stage - This process's stage
+ * @returns The origin to echo in `access-control-allow-origin`, or null
+ */
+export const siblingOrigin = (
+	origin: string,
+	requestHost: string,
+	zones: readonly string[],
+	stage: string
+): string | null => {
+	if (!origin || !stage || zones.length === 0) return null
+	let url: URL
+	try {
+		url = new URL(origin)
+	} catch {
+		return null
+	}
+	if (url.origin !== origin || (url.protocol !== 'https:' && url.protocol !== 'http:')) return null
+	const dot = url.hostname.indexOf('.')
+	const hostDot = requestHost.indexOf('.')
+	if (dot <= 0 || hostDot <= 0) return null
+	if (url.hostname.slice(dot) !== requestHost.slice(hostDot).toLowerCase()) return null
+	const label = url.hostname.slice(0, dot)
+	return zones.some((zone) => label === `eventhub-connect-${zone}-${stage}`) ? origin : null
+}

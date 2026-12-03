@@ -71,6 +71,12 @@ body {
 	border-color: #444444;
 }
 
+/* Unlayered, so it wins over Tailwind utilities such as text-link. Keep it after :hover. */
+.press[aria-pressed='true'] {
+	color: #3291ff;
+	border-color: #3291ff;
+}
+
 .field {
 	background: transparent;
 	border: 0;

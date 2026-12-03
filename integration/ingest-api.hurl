@@ -586,7 +586,7 @@ output: res/03-events-connect-control-rejected.json
 	"event": "de.ard.eventhub.v1.radio.control",
 	"start": "{{start}}",
 	"name": "TA",
-	"state": true,
+	"state": { "isActive": true },
 	"services": [
 		{
 			"id": "urn:ard:permanent-livestream:49267f7d67be180d",
@@ -617,7 +617,6 @@ output: res/03-events-connect-data-rejected.json
 	"data": [
 		{
 			"type": "radiotext",
-			"id": 0,
 			"value": "Sie hören die ARD Popnacht"
 		}
 	],

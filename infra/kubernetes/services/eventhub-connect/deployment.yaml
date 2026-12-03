@@ -48,6 +48,11 @@ spec:
             # components/machine sets ZONE by name.
             - name: ZONE
               value: unset
+            # Header dropdowns. Empty hides them.
+            - name: AVAILABLE_ZONES
+              value: bad,mnz,stg
+            - name: AVAILABLE_STAGES
+              value: dev,test,prod
             # Client and monitor ports stay inside the namespace, plain TCP. They are not on a host
             # port, so the public names refuse them.
             - name: NATS_URL
@@ -56,11 +61,12 @@ spec:
               value: http://nats:8222
             - name: NATS_USERS_CONF
               value: /etc/nats-users/nats-users.conf
-            # MQTT and WebSocket only listen with TLS, so connect dials the names on the certificate.
+            # MQTT and WebSocket only listen with TLS, so both use names on the certificate.
             - name: NATS_MQTT_URL
               value: mqtts://eventhub-connect-$(ZONE)-$(STAGE).swr.ard:$(PORT_MQTT)
+            # The operator's browser opens the tail WebSocket, so it gets the name the ARD CN dials.
             - name: NATS_WS_URL
-              value: wss://eventhub-connect-$(ZONE)-$(STAGE).swr.ard:$(PORT_WS)
+              value: wss://eventhub-connect-$(ZONE)-$(STAGE).swr.cn.ard.de:$(PORT_WS)
             # Bun ships its own root store without the ARD CA. It adds this file at start.
             - name: NODE_EXTRA_CA_CERTS
               value: /etc/ard-ca/root.pem

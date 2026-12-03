@@ -116,3 +116,25 @@ test('buildAsyncApiDocument is AsyncAPI 3 with Connect send and receive operatio
 	const feedbackSchema = document.components.schemas.validationFeedbackBody as { required?: string[] }
 	assertEquals(feedbackSchema.required, ['created', 'institutionId', 'subject', 'errors', 'event'])
 })
+
+test('buildAsyncApiDocument hoists nested Zod definitions so docs can expand contributors and media', () => {
+	const document = buildAsyncApiDocument()
+	const schemas = document.components.schemas as Record<string, unknown>
+
+	const serialized = JSON.stringify(schemas)
+	assertEquals(/"(?:definitions|\$defs)":/.test(serialized), false)
+	assertEquals(/#\/(?:definitions|\$defs)\//.test(serialized), false)
+
+	type ArrayRef = { anyOf?: { items?: { $ref?: string } }[] }
+	type TrackSchema = { properties: Record<string, ArrayRef & { items?: { $ref?: string } }> }
+	const playing = schemas.connectInboxTrackPlaying as TrackSchema
+	assertEquals(playing.properties.contributors.anyOf?.[0]?.items?.$ref, '#/components/schemas/contributor')
+	assertEquals(playing.properties.references.anyOf?.[0]?.items?.$ref, '#/components/schemas/reference')
+	assertEquals(playing.properties.media.anyOf?.[0]?.items?.$ref, '#/components/schemas/mediaItem')
+	assertEquals(playing.properties.plugins.anyOf?.[0]?.items?.$ref, '#/components/schemas/eventPlugin')
+	assertEquals(playing.properties.services.items?.$ref, '#/components/schemas/servicesUrn')
+
+	for (const id of ['contributor', 'reference', 'mediaItem', 'eventPlugin']) {
+		assertExists((schemas[id] as { properties?: unknown } | undefined)?.properties, id)
+	}
+})

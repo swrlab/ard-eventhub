@@ -20,7 +20,7 @@ Important places to go ahead:
 - The [ard-eventhub](https://github.com/swrlab/ard-eventhub) repository
 - Our [Quickstart](docs/user/quickstart.md) documentation
 - The full docs on [swrlab.github.io/ard-eventhub](https://swrlab.github.io/ard-eventhub/)
-- Internal documentation in [Confluence](https://confluence.ard.de/x/il8uGw)
+- Internal documentation in [Confluence](https://confluence.ard.de/x/jSTnKg)
 
 Local docs commands:
 
@@ -36,7 +36,7 @@ just docs-build  # static build to dist/
 
 ## Service
 
-The Ingest service is responsible for receiving and publishing events and managing subscriptions. You'll find the core code in [`./src/ingest/`](./src/ingest/), with shared utilities in [`./src/utils/`](./src/utils/). When `MQTT_BROKER_URL` is set, ingest publishes accepted events over MQTT to `inbox/{institutionId}` on the CN gateway as `svc-ingest` (Pub/Sub unchanged). Eventhub Connect talks NATS-native; local broker recipes are `just nats-up` / `just nats-up-docker` ([`src/connect/README.md`](src/connect/README.md)). `just dev` also serves the operator UI on port 4173 (`just ui-build` first). `just ingest` starts the ingest service.
+The Ingest service is responsible for receiving and publishing events and managing subscriptions. You'll find the core code in [`./src/ingest/`](./src/ingest/), with shared utilities in [`./src/utils/`](./src/utils/). When `MQTT_BROKER_URL` is set, ingest publishes accepted events over MQTT to `inbox/{institutionId}` on the CN gateway as `svc-ingest` (Pub/Sub unchanged). A comma-separated list is the zone failover set; one connection, not a copy per host. Eventhub Connect talks NATS-native; local broker recipes are `just nats-up` / `just nats-up-docker` ([`src/connect/README.md`](src/connect/README.md)). `just dev` also serves the operator UI on port 4173 (`just ui-build` first). `just ingest` starts the ingest service.
 
 ## Modules
 

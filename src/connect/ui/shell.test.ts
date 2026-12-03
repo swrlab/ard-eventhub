@@ -8,6 +8,9 @@ test('hmr shell loads the vite dev server and skips the manifest', () => {
 	assertEquals(html.includes('id="app"'), true)
 	assertEquals(html.includes('<title>ARD Eventhub Connect</title>'), true)
 	assertEquals(html.includes('just ui-build'), false)
+	assertEquals(html.includes('<link rel="icon" type="image/svg+xml" href="/favicon.svg">'), true)
+	assertEquals(html.includes('<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">'), true)
+	assertEquals(html.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), true)
 })
 
 test('a build shell uses the manifest paths and a missing build says so', () => {

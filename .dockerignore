@@ -52,7 +52,8 @@ Dockerfile.ingest
 *.log
 .DS_Store
 
-# Tests and local CLIs.
-src/cli
+# Tests and local CLIs. The eventhub-feed CronJob runs update-feed.ts from the connect image.
+src/cli/*
+!src/cli/update-feed.ts
 **/*.test.ts
 **/*.mantest.ts

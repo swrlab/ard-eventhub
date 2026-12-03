@@ -10,9 +10,9 @@ Für jeden Livestream sind **Now** und **Control** Pflicht. **Next** und **Data*
 ## Pflicht
 
 - **Now:** [_radio.track.playing_](./radio.track.playing) — der aktuell laufende Titel
-- **Control:** [_radio.control_](./radio.control) — Steuerbits wie TA, TP, EON und Regio
+- **Control:** [_radio.control_](./radio.control) — Steuerbits TA und REGIO
 
 ## Optional
 
 - **Next:** [_radio.track.next_](./radio.track.next) — der planmäßig nächste Titel
-- **Data:** [_radio.data_](./radio.data) — Radiotext, Dynamic Label und RT+
+- **Data:** [_radio.data_](./radio.data) — Radiotext und Dynamic Label, für Publisher, die es brauchen

@@ -67,9 +67,10 @@ const readTrack = (payload: unknown, at: string): OnAirTrack => {
  */
 const readControl = (payload: unknown, at: string): OnAirControl => {
 	const record = isRecord(payload) ? payload : null
+	const state = isRecord(record?.state) ? record.state : null
 	return {
 		name: stringField(record, 'name'),
-		state: booleanField(record, 'state'),
+		state: booleanField(state, 'isActive'),
 		validUntil: stringField(record, 'validUntil'),
 		at,
 	}

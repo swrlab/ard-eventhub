@@ -23,6 +23,7 @@ infra/kubernetes/services/registry/tls.yaml
 infra/kubernetes/services/beszel/hub/tls.yaml
 infra/kubernetes/environments/*/nats-route.yaml
 infra/kubernetes/services/beszel/hub/secret.yaml
+infra/kubernetes/services/nats/users/nats-users.conf
 
 # Dependency directories
 node_modules/

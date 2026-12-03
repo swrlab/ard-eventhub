@@ -27,18 +27,29 @@ export const formatRemain = (iso: string | null, now: number): string | null => 
 	return formatDuration(sec)
 }
 
+/** Quiet for longer than this, a station is stale. Seconds. */
+const STALE_AFTER_SEC = 5 * 60
+
+/** Quiet for longer than this, a station is silent. Seconds. */
+const SILENT_AFTER_SEC = 30 * 60
+
+/** How long a station has been quiet, as a status. `idle` means no event time at all. */
+export type AgeStatus = 'idle' | 'ok' | 'stale' | 'silent'
+
 /**
- * Tone for how long a station has been quiet.
- * @param iso - Last event time
+ * Status for how long a station has been quiet.
+ * @param iso - Last event time, or null
  * @param now - Current time in ms
- * @returns A text color class
+ * @returns `ok` up to 5 minutes, `stale` up to 30 minutes, then `silent`
  */
-export const ageTone = (iso: string | null, now: number): string => {
-	if (!iso) return 'text-warning'
-	const sec = (now - Date.parse(iso)) / 1000
-	if (sec > 30 * 60) return 'text-danger'
-	if (sec > 5 * 60) return 'text-warning'
-	return 'text-heading'
+export const ageStatus = (iso: string | null, now: number): AgeStatus => {
+	if (!iso) return 'idle'
+	const then = Date.parse(iso)
+	if (Number.isNaN(then)) return 'idle'
+	const sec = (now - then) / 1000
+	if (sec > SILENT_AFTER_SEC) return 'silent'
+	if (sec > STALE_AFTER_SEC) return 'stale'
+	return 'ok'
 }
 
 /**

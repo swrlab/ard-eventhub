@@ -400,5 +400,5 @@ Not blockers, but the things a maintainer should have an opinion about:
 - [Changelog](https://github.com/swrlab/ard-eventhub/blob/main/CHANGELOG.md) — full version history
 - [Eventhub v3 — Plan](https://github.com/swrlab/ard-eventhub/discussions/771) — roadmap discussion
 - [`AGENTS.md`](https://github.com/swrlab/ard-eventhub/blob/main/AGENTS.md) — contributor and agent conventions
-- Internal: [Confluence](https://confluence.ard.de/x/il8uGw)
+- Internal: [Confluence](https://confluence.ard.de/x/jSTnKg)
 - In these docs: _Migration auf Eventhub v3_, _Stages_, _Namenskonventionen_, _Allgemeine IDs_

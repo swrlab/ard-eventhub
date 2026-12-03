@@ -58,7 +58,6 @@ export type MetaReport = {
 	pollMs: number
 	tailIdleMs: number
 	tailCapMs: number
-	tailPerSecond: number
 	/** MQTT topic the tail field starts from. The page subscribes the NATS subject. */
 	defaultFilter: string
 	monitor: string
@@ -66,6 +65,14 @@ export type MetaReport = {
 	/** WebSocket listener the tail opens. The username is hardcoded in the page. */
 	wsUrl: string
 	user: string
+	/** This process's zone. Empty when `ZONE` is unset. */
+	zone: string
+	/** This process's stage. Empty when `STAGE` is unset. */
+	stage: string
+	/** Header zone options. Empty hides the dropdown. */
+	zones: string[]
+	/** Header stage options. Empty hides the dropdown. */
+	stages: string[]
 }
 
 export type ClusterNode = {
@@ -149,6 +156,37 @@ export type ConnectionsReport = {
 	connections: LiveConnection[]
 }
 
+/** One zone's `/api/connections` as the browser saw it. */
+export type ZoneStatus = {
+	zone: string
+	/** True for the zone that served this page. */
+	local: boolean
+	at: string | null
+	/** Transport failure, or the monitor error that zone reported. */
+	error: string | null
+}
+
+/** A user row with sockets on this zone's node and on every zone that answered. */
+export type ZoneUserRow = Omit<UserRow, 'connections'> & {
+	local: number
+	total: number
+}
+
+export type ZoneConnection = LiveConnection & {
+	zone: string
+	local: boolean
+}
+
+/** The connections board after the browser merged every configured zone. */
+export type ZoneConnectionsBoard = {
+	at: string
+	error: string | null
+	note: string | null
+	zones: ZoneStatus[]
+	users: ZoneUserRow[]
+	connections: ZoneConnection[]
+}
+
 export type OnAirTrack = {
 	title: string | null
 	artist: string | null
@@ -197,6 +235,18 @@ export type Rejection = {
 	subject: string | null
 	errors: ValidationErrorItem[]
 	playlistItemId: string | null
+	/** Livestream URN from the first service of the rejected event. */
+	livestreamId: string | null
+	/** Publisher URN the first service claims. */
+	publisherId: string | null
+	/** Event type without the `de.ard.eventhub.v1.radio.` prefix, such as `track.playing`. */
+	eventType: string | null
+	title: string | null
+	artist: string | null
+	/** Publisher title from the feed row for the livestream. Null when the feed has no row. */
+	publisherTitle: string | null
+	/** Institution title from the feed row for the livestream. Null when the feed has no row. */
+	institutionTitle: string | null
 	/** Rejected inbox event from the feedback body. Null when the feedback has none. */
 	event: unknown
 }
@@ -368,18 +418,11 @@ export type TailClock = {
 	lastBeatAt: number
 }
 
-export type RateWindow = {
-	windowStart: number
-	forwarded: number
-	dropped: number
-}
-
 /** One frame the live tail shows. */
 export type TailEvent = {
 	subject: string
 	at: string
 	payload: unknown
-	sampled: boolean
 }
 
 export type ConfiguredUser = {

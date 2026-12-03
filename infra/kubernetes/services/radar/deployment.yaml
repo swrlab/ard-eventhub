@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radar
+  labels:
+    app.kubernetes.io/name: radar
+spec:
+  # The timeline lives in memory, so a second replica would show a different history.
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: radar
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: radar
+    spec:
+      serviceAccountName: radar
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      imagePullSecrets:
+        - name: registry
+      containers:
+        - name: radar
+          # Repo: https://github.com/skyhook-io/radar
+          # Upstream ghcr.io/skyhook-io/radar, copied in by just registry-sync.
+          image: registry.registry.svc:5000/skyhook-io/radar:1.20.2
+          imagePullPolicy: IfNotPresent
+          # https://radarhq.io/docs/configuration/cli.md
+          # No --auth-mode: the default none is safe only because the Service is reachable through
+          # port-forward alone and the ClusterRole is read-only.
+          args:
+            - --port=9280
+            # The Service needs the pod address, not loopback.
+            - --listen-address=0.0.0.0
+            - --no-browser
+            - --allowed-hosts=radar.radar
+            - --timeline-storage=memory
+            - --history-limit=10000
+          env:
+            - name: RADAR_OPERATOR_SETTINGS_FILE
+              value: /etc/radar/operator/settings.json
+            - name: HELM_CACHE_HOME
+              value: /tmp/helm/cache
+            - name: HELM_CONFIG_HOME
+              value: /tmp/helm/config
+            - name: HELM_DATA_HOME
+              value: /tmp/helm/data
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: MY_POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: MY_DEPLOYMENT_NAME
+              value: radar
+            # Image for the reachability probe. Keep in sync with image above.
+            - name: RADAR_IMAGE
+              value: registry.registry.svc:5000/skyhook-io/radar:1.20.2
+          ports:
+            - name: http
+              containerPort: 9280
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ['ALL']
+          volumeMounts:
+            - name: operator-settings
+              mountPath: /etc/radar/operator
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: home
+              mountPath: /home/nonroot
+      volumes:
+        - name: operator-settings
+          configMap:
+            name: radar-operator-settings
+        - name: tmp
+          emptyDir: {}
+        - name: home
+          emptyDir: {}

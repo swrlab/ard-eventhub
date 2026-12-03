@@ -42,7 +42,7 @@ test('control events have no plugin targets', () => {
 			event: 'de.ard.eventhub.v1.radio.control',
 			start: '2026-10-08T12:00:00+02:00',
 			name: 'TA',
-			state: true,
+			state: { isActive: true },
 			services: [service],
 			creator: 'example@swr.de',
 			created: '2026-10-08T10:00:01.000Z',

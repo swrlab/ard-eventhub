@@ -20,6 +20,19 @@ Diese neuen Features für v3 wurden ursprünglich in der GitHub Discussion [Even
 
 Die vollständige Historie aller Changes findest du im [Changelog](https://github.com/swrlab/ard-eventhub/blob/main/CHANGELOG.md).
 
+## HTTPS oder MQTT, nicht beides
+
+Der HTTPS-Ingest schreibt jedes angenommene Track-Event zusätzlich auf `inbox/{institutionId}`. Die Eventhub Validierung verteilt es von dort auf `radio/`, genauso wie einen Publish, den du selbst über MQTT schickst.
+
+Dasselbe Event schickst du auf **einem** Weg:
+
+- `POST /events/…`, oder
+- MQTT auf `inbox/{institutionId}`
+
+Beide Wege zusammen stellen dasselbe Event zweimal zu. `radio.control` und `radio.data` gibt es nur auf MQTT. Track-Events, die weiter über HTTPS laufen, nicht noch einmal per MQTT publizieren.
+
+**Aktion:** Vor dem ersten MQTT-Publish den HTTPS-Versand für dieselben Events abschalten.
+
 ## Überblick
 
 - Mit `3.0.0-beta.1` (auf `test` ab `2026-08-11`, auf `prod` ab `2026-10-21`)
@@ -28,6 +41,7 @@ Die vollständige Historie aller Changes findest du im [Changelog](https://githu
   - 🛑 **Feld `trace` deprecated und `null`** — in manchen Responses war das Feld enthalten, nun ist es immer `null` und wird bald entfernt
   - ⏳ **Feld `length` Pflicht und positiv** — betrifft alle Publisher von Track-Events
 - Mit `3.0.0-beta.2`
+  - 🛑 **Ein Event nur auf HTTPS oder nur auf MQTT** — beide Wege zusammen doppeln die Zustellung auf `radio/`
   - 🛑 **Temporäres Publisher-Mapping entfernt** — betrifft rbb und hr, die noch eine der alten Publisher-URNs senden
   - 🛑 **`publisherId` streng gegen ARD Core geprüft** — betrifft Publisher, die eine falsche oder fremde Publisher-ID senden, und die gemeinsamen Nachtprogramme
   - 🛑 **MQTT nimmt in `services[]` nur URNs** — Core-ID und CRID werden abgelehnt
@@ -35,6 +49,18 @@ Die vollständige Historie aller Changes findest du im [Changelog](https://githu
   - 🛑 **Topics ohne Percent-Encoding** — Subscriber, die Topic-Namen aus Pub/Sub übernehmen
   - 🛑 **Feedback-Body umgestellt** — `errors[]` und `created` ersetzen die früheren Felder
   - **Feld `media[].templateUrl` deprecated** — eine konkrete `url` schicken; ein Template mit `{width}` und `{height}` wird noch akzeptiert
+
+## Erwarteter Zeitplan
+
+Die Termine sind Planung und können sich verschieben.
+
+1. **Evaluierung des aktualisierten Datenschemas:** November 2026 (erledigt)
+2. **Onboarding der Early Adopter:** Ende November 2026
+3. **Testing & Feedback-Loops mit den Early Adopters:** Dezember 2026 und Januar 2027
+4. **Release für alle:** voraussichtlich Februar 2027
+5. **Abschaltung der alten GCP-Infrastruktur (HTTPS-Auslieferung):** spätestens Herbst 2027
+
+Publisher, die eine [gemeinsame nächtliche Sendung](./common-ids) produzieren, liefern parallel an beide Systeme (ZI Gateway + Eventhub v3), bis alle Nutzer des ZI-Gateways umgezogen sind.
 
 ## Radiotext-Event entfernt
 
@@ -44,7 +70,7 @@ Der Event-Typ **`de.ard.eventhub.v1.radio.text`** (Radiotext / Live-Encoder-Text
 
 - Requests an den früheren Endpoint für Radiotext schlagen fehl bzw. sind nicht mehr in der OpenAPI spezifiziert.
 - Nutze weiterhin die Track-Events `de.ard.eventhub.v1.radio.track.playing` und `de.ard.eventhub.v1.radio.track.next`.
-- Der Nachfolger ist `de.ard.eventhub.v1.radio.data` (Radiotext, Dynamic Label, RT+). Er ist **nur für Eventhub Connect / MQTT** vorgesehen und wird auf dem heutigen HTTPS-Ingest (`POST /events/…`) mit HTTP 400 abgelehnt. Siehe [_radio.data_](../event/radio.data).
+- Der Nachfolger ist `de.ard.eventhub.v1.radio.data` (Radiotext und Dynamic Label, optional, ohne RT+). Er ist **nur für Eventhub Connect / MQTT** vorgesehen und wird auf dem heutigen HTTPS-Ingest (`POST /events/…`) mit HTTP 400 abgelehnt. Siehe [_radio.data_](../event/radio.data).
 - `de.ard.eventhub.v1.radio.control` ist neu und ebenfalls nur über MQTT erreichbar. Der HTTPS-Ingest antwortet mit HTTP 400. Siehe [_radio.control_](../event/radio.control).
 
 ## Response-Header `x-ard-eventhub-uid` entfernt

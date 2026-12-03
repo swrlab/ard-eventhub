@@ -20,7 +20,7 @@ COPY package.json bun.lock .npmrc bunfig.toml ./
 RUN bun install --frozen-lockfile --production
 
 COPY src ./src
-COPY infra/kubernetes/services/nats/users/nats-users.conf ./infra/kubernetes/services/nats/users/nats-users.conf
+COPY infra/nats/nats-users.conf ./infra/nats/nats-users.conf
 COPY --from=ui /web/app/static/dist ./static/dist
 
 USER 1000:1000

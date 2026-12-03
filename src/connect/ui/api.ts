@@ -3,15 +3,23 @@ import { readFileSync } from 'node:fs'
 import { Hono } from 'hono'
 import { knownLivestreams } from '../../utils/feed/known-livestreams.ts'
 import { natsUrl, natsUser } from '../env.ts'
-import { updateArdFeed } from '../feed/ard-feed-loader.ts'
 import { currentFeed, currentFeedReport } from '../feed/current-feed.ts'
-import { buildFeedCatalog } from '../feed/feed-catalog.ts'
+import { buildFeedCatalog, feedItemWithoutMedia } from '../feed/feed-catalog.ts'
 import { sampleMonitor } from './cluster.ts'
-import { natsMonitorUrl, natsWsUrl, usersConfPath } from './env.ts'
+import {
+	availableStages,
+	availableZones,
+	natsMonitorUrl,
+	natsWsUrl,
+	stage,
+	switcherNames,
+	usersConfPath,
+	zone,
+} from './env.ts'
 import { errorMessage } from './json.ts'
 import { foldOnAir, nameOnAirStations } from './on-air.ts'
-import { DEFAULT_TAIL_FILTER, STATS_POLL_MS, TAIL_CAP_MS, TAIL_IDLE_MS, TAIL_MAX_PER_SECOND } from './policy.ts'
-import { filterRejections, mergeRejections, parseRejection } from './rejections.ts'
+import { DEFAULT_TAIL_FILTER, STATS_POLL_MS, TAIL_CAP_MS, TAIL_IDLE_MS } from './policy.ts'
+import { filterRejections, mergeRejections, nameRejections, parseRejection } from './rejections.ts'
 import { readRetained } from './retained.ts'
 import { currentConnection, rejectionLog } from './session.ts'
 import { buildUserRows, parseUsersConf } from './users-conf.ts'
@@ -28,12 +36,15 @@ const meta = (): MetaReport => ({
 	pollMs: STATS_POLL_MS,
 	tailIdleMs: TAIL_IDLE_MS,
 	tailCapMs: TAIL_CAP_MS,
-	tailPerSecond: TAIL_MAX_PER_SECOND,
 	defaultFilter: DEFAULT_TAIL_FILTER,
 	monitor: natsMonitorUrl,
 	natsUrl,
 	wsUrl: natsWsUrl,
 	user: natsUser,
+	zone,
+	stage,
+	zones: switcherNames(availableZones, zone),
+	stages: switcherNames(availableStages, stage),
 })
 
 /**
@@ -70,16 +81,12 @@ api.get('/feed/catalog', (c) => {
 	return c.json({ ...currentFeedReport(), note: catalog.note, entries: catalog.entries })
 })
 
-/**
- * Re-download the feed and write a newer one to KV. Triggered hourly by the Kubernetes CronJob.
- * No body: the URL is fixed and the document is validated, so this cannot inject a feed.
- * 200 when stored or unchanged, 502 when the upstream failed or was rejected, 503 when NATS is down.
- */
-api.post('/update-feed', async (c) => {
-	const outcome = await updateArdFeed()
-	if (outcome === null) return c.json({ ...currentFeedReport(), error: 'nats is unavailable' }, 503)
-	const ok = outcome === 'stored' || outcome === 'unchanged'
-	return c.json(currentFeedReport(), ok ? 200 : 502)
+api.get('/feed/item', (c) => {
+	const id = c.req.query('id')
+	if (!id) return c.json({ error: 'id is required' }, 400)
+	const item = feedItemWithoutMedia(currentFeed(), id)
+	if (!item) return c.json({ error: 'not in feed' }, 404)
+	return c.json(item)
 })
 
 api.get('/cluster', async (c) => c.json((await loadMonitor()).cluster))
@@ -137,7 +144,10 @@ api.get('/rejections', async (c) => {
 		error = retained.error
 		retainedRows = retained.messages.map((message) => parseRejection(message.text, message.subject, message.at))
 	}
-	const rows = filterRejections(mergeRejections([...rejectionLog.list(), ...retainedRows]), institution)
+	const rows = nameRejections(
+		filterRejections(mergeRejections([...rejectionLog.list(), ...retainedRows]), institution),
+		knownLivestreams(currentFeed())
+	)
 	const failure = error ?? rejectionLog.liveError()
 	const note = rows.length === 0 && !failure ? 'no rejection on feedback.>' : null
 	return c.json({ at, error: failure, note, institution, rejections: rows })

@@ -1,8 +1,11 @@
 import type { NatsConnection, Subscription } from '@nats-io/transport-node'
-import type { Rejection, RejectionLog, ValidationErrorItem } from '#types'
+import type { KnownLivestream, Rejection, RejectionLog, ValidationErrorItem } from '#types'
 import { errorMessage, isRecord, stringField } from './json.ts'
 
 const MAX_REJECTIONS = 200
+
+/** Prefix of radio event types. The board shows the rest, as the tail and on-air boards do. */
+const RADIO_EVENT_PREFIX = /^de\.ard\.eventhub\.v\d+\.radio\./
 
 /**
  * In-memory ring of feedback seen while this process is up. Not a history store.
@@ -41,6 +44,26 @@ const feedbackErrors = (value: unknown): ValidationErrorItem[] => {
 }
 
 /**
+ * Station and track fields of the rejected event. Every field is null when the event is not an object.
+ * @param event - `event` from the feedback body
+ * @returns Livestream, publisher, short event type, title, and artist
+ */
+const eventDetails = (
+	event: unknown
+): Pick<Rejection, 'livestreamId' | 'publisherId' | 'eventType' | 'title' | 'artist'> => {
+	const record = isRecord(event) ? event : null
+	const services = Array.isArray(record?.services) ? record.services : []
+	const service = isRecord(services[0]) ? services[0] : null
+	return {
+		livestreamId: stringField(service, 'id'),
+		publisherId: stringField(service, 'publisherId'),
+		eventType: stringField(record, 'event')?.replace(RADIO_EVENT_PREFIX, '') ?? null,
+		title: stringField(record, 'title'),
+		artist: stringField(record, 'artist'),
+	}
+}
+
+/**
  * Normalize one feedback payload. Institution falls back to the subject token.
  * @param text - Payload bytes decoded as UTF-8
  * @param subject - Subject the message arrived on
@@ -62,8 +85,30 @@ export const parseRejection = (text: string, subject: string, receivedAt: string
 		subject: stringField(record, 'subject') ?? subject,
 		errors: feedbackErrors(record?.errors),
 		playlistItemId: stringField(record, 'playlistItemId'),
+		...eventDetails(record?.event),
+		publisherTitle: null,
+		institutionTitle: null,
 		event: record?.event ?? null,
 	}
+}
+
+/**
+ * Copy publisher and institution titles from the feed onto each rejection, as `nameOnAirStations` does.
+ * A row without a livestream, or with one the feed does not list, keeps null titles.
+ * @param rows - Merged rejections
+ * @param catalog - Feed plus overlay
+ * @returns Rows with titles filled in
+ */
+export const nameRejections = (rows: readonly Rejection[], catalog: readonly KnownLivestream[]): Rejection[] => {
+	const byId = new Map(catalog.map((entry) => [entry.id, entry]))
+	return rows.map((row) => {
+		const entry = row.livestreamId ? byId.get(row.livestreamId) : undefined
+		return {
+			...row,
+			institutionTitle: entry?.institution?.title || null,
+			publisherTitle: entry?.publisher.title || null,
+		}
+	})
 }
 
 /**

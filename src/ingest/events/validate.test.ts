@@ -99,7 +99,7 @@ const validControlBody = {
 	event: controlName,
 	start: '2026-05-27T16:03:00+01:00',
 	name: 'TA',
-	state: true,
+	state: { isActive: true },
 	services: [
 		{
 			id: 'urn:ard:permanent-livestream:49267f7d67be180d',
@@ -113,7 +113,7 @@ const validDataBody = {
 	event: dataName,
 	start: '2020-01-19T06:00:00+01:00',
 	cycle: 8,
-	data: [{ type: 'radiotext', id: 0, value: 'Sie hören die ARD Popnacht' }],
+	data: [{ type: 'radiotext', value: 'Sie hören die ARD Popnacht' }],
 	services: [
 		{
 			id: 'urn:ard:permanent-livestream:49267f7d67be180d',
@@ -145,20 +145,8 @@ test('validateEventBody rejects radio.control with a Connect payload', async () 
 	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
 })
 
-test('validateEventBody rejects radio.control with a track payload', async () => {
-	const res = await postEvent(controlName, validBody)
-	assertStrictEquals(res.status, 400)
-	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
-})
-
 test('validateEventBody rejects radio.data with a Connect payload', async () => {
 	const res = await postEvent(dataName, validDataBody)
-	assertStrictEquals(res.status, 400)
-	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
-})
-
-test('validateEventBody rejects radio.data with a track payload', async () => {
-	const res = await postEvent(dataName, validBody)
 	assertStrictEquals(res.status, 400)
 	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
 })

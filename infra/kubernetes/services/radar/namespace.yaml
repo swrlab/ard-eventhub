@@ -1,0 +1,7 @@
+# Radar runs as non-root with no host access, so the restricted level admits it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: radar
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

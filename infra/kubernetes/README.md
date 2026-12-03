@@ -8,6 +8,7 @@ Three machines, one k3s cluster each. The clusters are not joined. Each machine 
 | `registry`      | zot, shared by every stage               |
 | `observability` | Vector, VictoriaLogs, logs MCP, shared   |
 | `beszel`        | Beszel hub and agent, shared             |
+| `radar`         | Read-only cluster viewer, shared         |
 | `eventhub-dev`  | NATS and eventhub-connect, one per stage |
 | `eventhub-test` | NATS and eventhub-connect, one per stage |
 | `eventhub-prod` | NATS and eventhub-connect, one per stage |
@@ -36,6 +37,7 @@ The zone and stage name the public hostname, and its first label (`eventhub-conn
 | Registry (TLS)       | 5000      | 5000, shared             |
 | Beszel hub UI (TLS)  | 8090      | 8081, shared             |
 | Beszel agent         | 45876     | 45876, host network      |
+| Radar                | 9280      | none, port-forward only  |
 
 NATS client and monitor ports stay inside the cluster. Everything with TLS uses the stage certificate; the shared registry and Beszel use the dev one.
 
@@ -51,10 +53,11 @@ On a fresh machine apply the shared parts first, then the stages. Roll a NATS ch
 
 ## Secrets and certificates
 
-Secrets live as `*.sops.yaml` next to the manifests. The `k8s-*` recipes decrypt them, render, and delete the plaintext.
+Secrets live as `*.sops.*` files next to the manifests. The `k8s-*` recipes decrypt them, render, and delete the plaintext.
 
 - Certificates: `just tls-store <stage> tls.crt`, then apply and restart NATS. See [Certificates](../../docs/development/certificates.md).
 - NATS route password: one per stage. A rotation splits the stage until NATS restarts on all three machines.
+- NATS users: `services/nats/users/nats-users.sops.conf`, one list for every stage. Edit it with `just nats-config`, then apply. Service users and `sub-ui` must keep the same permissions as the local fixture in `infra/nats/nats-users.conf`.
 - Connect's NATS login must match the hash in the NATS users file.
 
 ## Logs
@@ -73,7 +76,6 @@ Every hub shows all three machines. Add machines in [`services/beszel/hub/config
 ## Registry
 
 ```sh
-just registry-local-setup    # log in to every host's registry
 just registry-sync-all       # copy external-images.txt to every host
 just build-container         # build eventhub-connect and push it to every host
 ```
@@ -83,3 +85,14 @@ Pods pull through the cluster address. Only Traefik's TLS port faces the network
 ## Local development
 
 No local cluster. `just nats-up` runs one NATS from [`infra/nats/nats-dev.conf`](../nats/nats-dev.conf).
+
+## Radar
+
+Every machine runs [Radar](https://radarhq.io/docs/configuration/in-cluster.md) in namespace `radar`. It has no login, so it gets no IngressRoute and a NetworkPolicy keeps other pods out. Its ClusterRole is read-only and leaves out Secrets, exec, port-forward, and Helm writes. Anyone who can port-forward sees what that role allows.
+
+```sh
+just k8s-radar        # all hosts, one local port each
+just k8s-radar bad    # one host
+```
+
+`just radar <host>` runs the Radar CLI on your machine instead, with your kubeconfig's permissions. The manifests are hand-written from the Helm chart; render the chart at the new version and diff when bumping the image.

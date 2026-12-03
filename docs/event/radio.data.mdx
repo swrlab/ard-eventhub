@@ -1,17 +1,25 @@
 ---
 title: 'radio.data'
-description: 'Zyklischer Radiotext, Dynamic Label und RT+.'
+description: 'Zyklischer Radiotext und Dynamic Label. Optional.'
 sidebar:
   order: 4
 ---
+
+`radio.data` ist **optional**. Wer Radiotext oder Dynamic Label über Eventhub verteilen will, sendet es. Alle anderen lassen es weg; Pflicht sind nur [_Now_ und _Control_](./index).
 
 Dieses Event ist für Eventhub Connect vorgesehen und wird über `POST /events/de.ard.eventhub.v1.radio.data` mit HTTP 400 abgelehnt. Der Publisher schreibt es auf `inbox/{institutionId}`. Nach der Eventhub Validierung liegt es retained auf `radio/{livestreamId}/data`.
 
 `services[]` ist URN-only (`id`, `publisherId` und `institutionId` als `urn:ard:…`). `start` ist ISO8601. `creator` setzt der Publisher. `created` setzt die Eventhub Validierung auf den Zeitpunkt der Zustellung und überschreibt einen mitgeschickten Wert.
 
-Zyklischer Radiotext, Dynamic Label und RT+/DL+. `cycle` ist die Wiederholzeit der Quelle in Sekunden.
+Zyklischer Radiotext und Dynamic Label. `cycle` ist die Wiederholzeit der Quelle in Sekunden.
 
-`data[].type` ist `radiotext`, `dynlabel` oder `rtdlplus`. Für `radiotext` und `dynlabel` ist `id` immer `0`. Für `rtdlplus` gilt die RT+-Allowlist: `0`–`53` und `56`–`63` sind gültig, `54` und `55` sind reserviert und werden abgelehnt. Die vollständige IEC-62106-6-Tabelle steht im [RFC §13.3](https://swrlab.github.io/ard-eventhub/context-rfc/eventhub-v3-connect#133-rt-content-types).
+`data[].type` ist `radiotext` oder `dynlabel`. Ein Element hat kein `id`-Feld. RT+ und DL+ (`rtdlplus`) werden nicht unterstützt; die Eventhub Validierung lehnt ein solches Element ab.
+
+## Beispiel
+
+**Minimal** setzt die Pflichtfelder und ein `data`-Element. **Maximal** ist der Diff dagegen und markiert `description` sowie `dynlabel`. `created` setzt die Eventhub Validierung.
+
+### Minimal
 
 ```json
 {
@@ -19,9 +27,10 @@ Zyklischer Radiotext, Dynamic Label und RT+/DL+. `cycle` ist die Wiederholzeit d
 	"start": "2020-01-19T06:00:00+01:00",
 	"cycle": 8,
 	"data": [
-		{ "type": "radiotext", "id": 0, "value": "Sie hören die ARD Popnacht" },
-		{ "type": "dynlabel", "id": 0, "value": "Sie hören die ARD Popnacht" },
-		{ "type": "rtdlplus", "id": 32, "description": "PROGRAM.Stationname long", "value": "SWR 3" }
+		{
+			"type": "radiotext",
+			"value": "Sie hören die ARD Popnacht"
+		}
 	],
 	"services": [
 		{
@@ -33,5 +42,55 @@ Zyklischer Radiotext, Dynamic Label und RT+/DL+. `cycle` ist die Wiederholzeit d
 	"creator": "example@swr.de"
 }
 ```
+
+### Maximal
+
+<Diff
+	lang="json"
+	old={`{
+	"event": "de.ard.eventhub.v1.radio.data",
+	"start": "2020-01-19T06:00:00+01:00",
+	"cycle": 8,
+	"data": [
+		{
+			"type": "radiotext",
+			"value": "Sie hören die ARD Popnacht"
+		}
+	],
+	"services": [
+		{
+			"publisherId": "urn:ard:publisher:75dbb3dace15f610",
+			"institutionId": "urn:ard:institution:a3004ff924ece1a2",
+			"id": "urn:ard:permanent-livestream:49267f7d67be180d"
+		}
+	],
+	"creator": "example@swr.de"
+}`}
+	new={`{
+	"event": "de.ard.eventhub.v1.radio.data",
+	"start": "2020-01-19T06:00:00+01:00",
+	"cycle": 8,
+	"data": [
+		{
+			"type": "radiotext",
+			"description": "Radiotext",
+			"value": "Sie hören die ARD Popnacht"
+		},
+		{
+			"type": "dynlabel",
+			"description": "Dynamic Label",
+			"value": "Sie hören die ARD Popnacht"
+		}
+	],
+	"services": [
+		{
+			"publisherId": "urn:ard:publisher:75dbb3dace15f610",
+			"institutionId": "urn:ard:institution:a3004ff924ece1a2",
+			"id": "urn:ard:permanent-livestream:49267f7d67be180d"
+		}
+	],
+	"creator": "example@swr.de"
+}`}
+/>
 
 Wohin publiziert wird, steht unter [_Topics_](../user/topics), die Verbindung unter [_Eventhub Connect_](../user/connect-mqtt). Der Kanal steht in der [Events-Referenz](/events/subscribe/receive-radio-data).

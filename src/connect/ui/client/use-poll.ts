@@ -2,6 +2,17 @@ import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 
 export const POLL_MS = 8_000
 
+/**
+ * Fetch a same-origin JSON endpoint. A non-ok status throws with the status as the message.
+ * @param path - URL to fetch
+ * @returns Decoded body
+ */
+export const fetchJson = async <T>(path: string): Promise<T> => {
+	const response = await fetch(path)
+	if (!response.ok) throw new Error(`${response.status}`)
+	return (await response.json()) as T
+}
+
 /** Whether the tab is hidden. False outside a browser (e.g. unit tests), never skipping a tick there. */
 const isDocumentHidden = (): boolean => typeof document !== 'undefined' && document.hidden
 
@@ -9,10 +20,12 @@ const isDocumentHidden = (): boolean => typeof document !== 'undefined' && docum
  * Guarded poller: fetch, and only commit a response while it is still the latest request.
  * Exported standalone (no lifecycle hooks) so the race guard is unit-testable without mounting a component.
  * @param path - URL getter so a query change refetches
+ * @param load - Turns the path into a body. Defaults to one JSON fetch; a board that reads several hosts passes its own.
  * @returns The latest body, a transport error, a first-load flag, and the tick to call on an interval or event
  */
 export const createPoller = <T>(
-	path: () => string
+	path: () => string,
+	load: (path: string) => Promise<T> = fetchJson
 ): {
 	data: Ref<T | null>
 	error: Ref<string | null>
@@ -31,13 +44,7 @@ export const createPoller = <T>(
 		if (isDocumentHidden()) return
 		const requestId = ++generation
 		try {
-			const response = await fetch(current.value)
-			if (requestId !== generation) return
-			if (!response.ok) {
-				error.value = `${response.status}`
-				return
-			}
-			const body = (await response.json()) as T
+			const body = await load(current.value)
 			if (requestId !== generation) return
 			data.value = body
 			error.value = null
@@ -56,16 +63,18 @@ export const createPoller = <T>(
  * Poll a JSON endpoint. Hidden tabs skip a tick and refresh when shown again.
  * This is the stats path. It does not open the live-tail socket.
  * @param path - URL getter so a query change refetches
+ * @param load - Optional loader, see `createPoller`
  * @returns The latest body, a transport error, and a first-load flag
  */
 export const usePoll = <T>(
-	path: () => string
+	path: () => string,
+	load?: (path: string) => Promise<T>
 ): {
 	data: Ref<T | null>
 	error: Ref<string | null>
 	loading: Ref<boolean>
 } => {
-	const { data, error, loading, tick } = createPoller<T>(path)
+	const { data, error, loading, tick } = createPoller<T>(path, load)
 	const current = computed(path)
 	let timer: ReturnType<typeof setInterval> | null = null
 
