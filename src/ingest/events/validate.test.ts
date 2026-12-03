@@ -113,7 +113,7 @@ const validDataBody = {
 	event: dataName,
 	start: '2020-01-19T06:00:00+01:00',
 	cycle: 8,
-	data: [{ type: 'radiotext', id: 0, value: 'Sie hören die ARD Popnacht' }],
+	data: [{ type: 'radiotext', value: 'Sie hören die ARD Popnacht' }],
 	services: [
 		{
 			id: 'urn:ard:permanent-livestream:49267f7d67be180d',

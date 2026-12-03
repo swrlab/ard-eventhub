@@ -617,7 +617,6 @@ output: res/03-events-connect-data-rejected.json
 	"data": [
 		{
 			"type": "radiotext",
-			"id": 0,
 			"value": "Sie hören die ARD Popnacht"
 		}
 	],

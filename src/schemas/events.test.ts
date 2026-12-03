@@ -39,8 +39,8 @@ const dataBody = {
 	start: '2020-01-19T06:00:00+01:00',
 	cycle: 8,
 	data: [
-		{ type: 'radiotext' as const, id: 0 as const, value: 'Sie hören die ARD Popnacht' },
-		{ type: 'dynlabel' as const, id: 0 as const, value: 'Sie hören die ARD Popnacht' },
+		{ type: 'radiotext' as const, value: 'Sie hören die ARD Popnacht' },
+		{ type: 'dynlabel' as const, value: 'Sie hören die ARD Popnacht' },
 	],
 	services: [urnService],
 	creator: 'example@swr.de',
@@ -210,7 +210,20 @@ test('rtdlplus (RT+) is rejected', () => {
 	assertStrictEquals(result.success, false)
 })
 
-test('radiotext and dynlabel accept id 0', () => {
+test('radiotext and dynlabel accept an item without id', () => {
+	const radiotext = eventV1RadioDataPostBody.safeParse({
+		...dataBody,
+		data: [{ type: 'radiotext', value: 'text' }],
+	})
+	const dynlabel = eventV1RadioDataPostBody.safeParse({
+		...dataBody,
+		data: [{ type: 'dynlabel', value: 'label' }],
+	})
+	assertStrictEquals(radiotext.success, true)
+	assertStrictEquals(dynlabel.success, true)
+})
+
+test('radiotext and dynlabel reject an id field', () => {
 	const radiotext = eventV1RadioDataPostBody.safeParse({
 		...dataBody,
 		data: [{ type: 'radiotext', id: 0, value: 'text' }],
@@ -218,19 +231,6 @@ test('radiotext and dynlabel accept id 0', () => {
 	const dynlabel = eventV1RadioDataPostBody.safeParse({
 		...dataBody,
 		data: [{ type: 'dynlabel', id: 0, value: 'label' }],
-	})
-	assertStrictEquals(radiotext.success, true)
-	assertStrictEquals(dynlabel.success, true)
-})
-
-test('radiotext and dynlabel reject a non-zero id', () => {
-	const radiotext = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'radiotext', id: 32, value: 'text' }],
-	})
-	const dynlabel = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'dynlabel', id: 32, value: 'label' }],
 	})
 	assertStrictEquals(radiotext.success, false)
 	assertStrictEquals(dynlabel.success, false)

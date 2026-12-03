@@ -1257,7 +1257,8 @@ Control bits — `TA` and `REGIO`.
 Radiotext, dynamic label, and the RT+/DL+ plus services, bundled into one cyclic event.
 
 > **Update:** RT+/DL+ (`rtdlplus`) is not part of the shipped schema. `data[].type` is `radiotext` or
-> `dynlabel` only, and validation rejects `rtdlplus`. The event class itself is optional: publishers
+> `dynlabel` only, and validation rejects `rtdlplus`. `data[].id` is dropped as well, so an
+> item is `type`, `value`, and optional `description`. The event class itself is optional: publishers
 > send it only when they need to distribute radiotext or dynamic label.
 
 ```json

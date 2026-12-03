@@ -401,7 +401,6 @@ export const eventV1PostBody = z
 	})
 
 const radioDataClassicItem = {
-	id: z.literal(0),
 	value: z.string(),
 	description: z.string().optional(),
 }

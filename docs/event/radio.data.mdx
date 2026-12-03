@@ -13,7 +13,7 @@ Dieses Event ist für Eventhub Connect vorgesehen und wird über `POST /events/d
 
 Zyklischer Radiotext und Dynamic Label. `cycle` ist die Wiederholzeit der Quelle in Sekunden.
 
-`data[].type` ist `radiotext` oder `dynlabel`, `id` ist immer `0`. RT+ und DL+ (`rtdlplus`) werden nicht unterstützt; die Eventhub Validierung lehnt ein solches Element ab.
+`data[].type` ist `radiotext` oder `dynlabel`. Ein Element hat kein `id`-Feld. RT+ und DL+ (`rtdlplus`) werden nicht unterstützt; die Eventhub Validierung lehnt ein solches Element ab.
 
 ## Beispiel
 
@@ -29,7 +29,6 @@ Zyklischer Radiotext und Dynamic Label. `cycle` ist die Wiederholzeit der Quelle
 	"data": [
 		{
 			"type": "radiotext",
-			"id": 0,
 			"value": "Sie hören die ARD Popnacht"
 		}
 	],
@@ -55,7 +54,6 @@ Zyklischer Radiotext und Dynamic Label. `cycle` ist die Wiederholzeit der Quelle
 	"data": [
 		{
 			"type": "radiotext",
-			"id": 0,
 			"value": "Sie hören die ARD Popnacht"
 		}
 	],
@@ -75,13 +73,11 @@ Zyklischer Radiotext und Dynamic Label. `cycle` ist die Wiederholzeit der Quelle
 	"data": [
 		{
 			"type": "radiotext",
-			"id": 0,
 			"description": "Radiotext",
 			"value": "Sie hören die ARD Popnacht"
 		},
 		{
 			"type": "dynlabel",
-			"id": 0,
 			"description": "Dynamic Label",
 			"value": "Sie hören die ARD Popnacht"
 		}

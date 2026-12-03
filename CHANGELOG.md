@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **BREAKING:** feat!: `radio.control` `state` is an object `{ isActive, details? }`; top-level `details` moves into `state`
 - **BREAKING:** feat!: drop RT+ (`rtdlplus`) from `radio.data`; `data[].type` is `radiotext` or `dynlabel`
+- **BREAKING:** feat!: drop `data[].id` from `radio.data`; an item with `id` is rejected
 - docs: `radio.data` is optional, for publishers who need radiotext or dynamic label
 - feat: `radio.control` `name` is `TA` or `REGIO`; optional `details` string
 - docs: drop `radio.control` and `radio.data` from OpenAPI; both stay in AsyncAPI
