@@ -13,7 +13,7 @@ import {
 	tailTopicFromQuery,
 } from '../../policy.ts'
 import { formatClock } from '../format'
-import { tailLine } from '../tail-line'
+import { tailLine, tailTopicId } from '../tail-line'
 import { tailPhase } from '../tail-state'
 
 /** Read-only browser user from nats-users.conf. No password. Publish still requires both. */
@@ -307,6 +307,7 @@ onUnmounted(stop)
 		<ol v-if="view === 'line'" class="min-h-0 flex-1 overflow-auto font-mono text-xs leading-6">
 			<li v-for="(item, index) in events" :key="`${item.at}-${index}`" class="flex gap-3 border-b border-border">
 				<span class="shrink-0 text-muted/80">{{ formatClock(item.at) }}</span>
+				<span class="shrink-0 text-heading">{{ tailTopicId(item.subject) }}</span>
 				<span class="truncate text-text" :title="natsSubjectToMqttTopic(item.subject)">{{
 					tailLine(item.payload)
 				}}</span>
@@ -315,9 +316,9 @@ onUnmounted(stop)
 		<ol v-else class="min-h-0 flex-1 space-y-4 overflow-auto">
 			<li v-for="(item, index) in events" :key="`${item.at}-${index}`" class="border-b border-border pb-3">
 				<div class="mb-1 flex items-baseline justify-between gap-3">
-					<p class="font-mono text-xs text-muted/80">
+					<p class="flex gap-3 font-mono text-xs text-muted/80">
 						<span>{{ formatClock(item.at) }}</span>
-						<span class="text-heading"> {{ natsSubjectToMqttTopic(item.subject) }}</span>
+						<span class="text-heading">{{ natsSubjectToMqttTopic(item.subject) }}</span>
 					</p>
 					<button type="button" class="press" @click="copyPayload(item.payload, index)">
 						{{ copied === index ? 'copied' : 'copy json' }}

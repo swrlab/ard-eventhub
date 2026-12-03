@@ -15,3 +15,14 @@ export const tailLine = (payload: unknown): string => {
 		.map((value) => value ?? MISSING)
 		.join(' · ')
 }
+
+/**
+ * Topic id of a tail frame: the livestream token of `radio.{livestreamId}.{eventClass}`.
+ * `//` inside the token is a literal `.`.
+ * @param subject - NATS subject the frame arrived on
+ * @returns `urn:ard:permanent-livestream:…`, or a dash when the subject has no second token
+ */
+export const tailTopicId = (subject: string): string => {
+	const token = subject.split('.')[1]
+	return token ? token.replaceAll('//', '.') : MISSING
+}
