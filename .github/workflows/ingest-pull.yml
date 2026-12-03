@@ -23,7 +23,7 @@ jobs:
       - name: 🛠 Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: package.json
 
       - name: 📦 Install Dependencies
         run: bun install
@@ -35,7 +35,7 @@ jobs:
           create_credentials_file: true
 
       - name: 🛠 Setup mise tools
-        uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           cache: true
           github_token: ${{ github.token }}
@@ -61,13 +61,13 @@ jobs:
       - name: 🛠 Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: package.json
 
       - name: 📦 Install Dependencies
         run: bun install
 
       - name: 🛠 Setup mise tools
-        uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           cache: true
           github_token: ${{ github.token }}
@@ -94,7 +94,7 @@ jobs:
       - name: 🛠 Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: package.json
 
       - name: 📦 Install Dependencies
         run: bun install
