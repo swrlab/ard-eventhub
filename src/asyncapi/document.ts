@@ -87,6 +87,45 @@ const unwrapNamedSchema = (jsonSchema: Record<string, unknown>): Record<string, 
 	return unwrapped
 }
 
+const jsonSchemaDefRef = /^#\/(?:definitions|\$defs)\//
+
+/**
+ * Lift Zod `definitions`/`$defs` bags onto AsyncAPI `components.schemas` and rewrite `$ref`s.
+ *
+ * `z.toJSONSchema` emits `#/definitions/{id}` as if the schema were the document root. AsyncAPI
+ * (and Blume) resolve `$ref`s against the document root, so nested types like `contributor`
+ * otherwise render as a name with no fields.
+ * @param node - JSON Schema fragment from `z.toJSONSchema`
+ * @param collected - Accumulator for hoisted named schemas
+ * @returns The same fragment without `definitions`/`$defs`, with `#/components/schemas/...` refs
+ */
+const hoistJsonSchemaDefinitions = (node: unknown, collected: Record<string, unknown>): unknown => {
+	if (Array.isArray(node)) {
+		return node.map((item) => hoistJsonSchemaDefinitions(item, collected))
+	}
+	if (!node || typeof node !== 'object') return node
+
+	const obj = { ...(node as Record<string, unknown>) }
+	const defs = (obj.definitions ?? obj.$defs) as Record<string, unknown> | undefined
+	delete obj.definitions
+	delete obj.$defs
+
+	if (defs) {
+		for (const [name, def] of Object.entries(defs)) {
+			const processed = hoistJsonSchemaDefinitions(def, collected)
+			if (!(name in collected)) collected[name] = processed
+		}
+	}
+
+	if (typeof obj.$ref === 'string') obj.$ref = obj.$ref.replace(jsonSchemaDefRef, '#/components/schemas/')
+
+	for (const [key, value] of Object.entries(obj)) {
+		if (key === '$ref') continue
+		obj[key] = hoistJsonSchemaDefinitions(value, collected)
+	}
+	return obj
+}
+
 /**
  * Convert a Zod schema to a JSON Schema draft-07 object for AsyncAPI 3 payloads.
  * @param schema - Zod schema with metadata id
@@ -274,9 +313,10 @@ const receiveRetained = (
  * @returns AsyncAPI document object
  */
 export const buildAsyncApiDocument = () => {
+	const hoisted: Record<string, unknown> = {}
 	const schemas: Record<string, unknown> = {}
 	for (const [id, schema] of Object.entries(schemaById)) {
-		schemas[id] = toAsyncApiSchema(schema)
+		schemas[id] = hoistJsonSchemaDefinitions(toAsyncApiSchema(schema), hoisted)
 	}
 
 	return {
@@ -468,7 +508,7 @@ export const buildAsyncApiDocument = () => {
 					payload: schemaRef('validationFeedbackBody'),
 				},
 			},
-			schemas,
+			schemas: { ...hoisted, ...schemas },
 		},
 	}
 }
