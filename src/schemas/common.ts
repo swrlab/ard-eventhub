@@ -41,7 +41,7 @@ export const responseTrace = z
 /**
  * Error payload passed to HTTP response helpers.
  */
-export const requestError = z.object({
+const requestError = z.object({
 	status: z.number().optional(),
 	message: z.string(),
 	errors: z.union([z.string(), z.array(openApiErrorItem)]).optional(),

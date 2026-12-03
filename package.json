@@ -91,19 +91,21 @@
 	"knip": {
 		"entry": [
 			"blume.config.ts!",
+			"docs/**/meta.ts",
+			".license-compliancerc.cjs",
 			"src/cli/*.ts",
-			"src/connect/index.ts",
-			"vite.config.ts",
 			"src/openapi/generate.ts",
 			"src/asyncapi/generate.ts",
-			"src/**/*.test.ts"
+			"src/**/*.test.ts",
+			"src/**/*.mantest.ts"
 		],
 		"ignoreDependencies": [
 			"cookie",
 			"@typescript/native-preview"
 		],
 		"ignore": [
-			"src/connect/ui/client/**"
+			"src/connect/ui/client/**",
+			"theme.css"
 		]
 	}
 }

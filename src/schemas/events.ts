@@ -270,7 +270,7 @@ const eventhubTopic = z.object({
  * Service entry after ingest enrichment (blocked flag + topic).
  * Uses plain strings so Pub/Sub / Datastore paths stay assignable.
  */
-export const eventhubService = z
+const eventhubService = z
 	.object({
 		type: z.string().optional(),
 		externalId: z.string().optional(),
@@ -285,7 +285,7 @@ export const eventhubService = z
 /**
  * Runtime plugin configuration used by DTS / Radioplayer integrations.
  */
-export const eventhubPlugin = z
+const eventhubPlugin = z
 	.object({
 		type: z.string(),
 		isDeactivated: z.boolean(),
@@ -568,7 +568,7 @@ const eventhubMedia = z.object({
  * Internal event message after ingest enrichment (name/creator/id/plugins/services).
  * Kept intentionally looser than the HTTP schema so plugins can carry runtime fields.
  */
-export const eventhubV1RadioPostBody = z
+const eventhubV1RadioPostBody = z
 	.object({
 		type: z.string(),
 		start: z.string(),
@@ -600,7 +600,7 @@ export const eventhubV1RadioPostBody = z
 /**
  * Pub/Sub job payload for plugin handlers.
  */
-export const eventhubPluginMessage = z
+const eventhubPluginMessage = z
 	.object({
 		action: z.string(),
 		event: eventhubV1RadioPostBody,
@@ -612,7 +612,7 @@ export const eventhubPluginMessage = z
 /**
  * Result of publishing to the common topic or a plugin job.
  */
-export const eventPluginResult = z
+const eventPluginResult = z
 	.union([
 		z.object({
 			messageId: z.string().nullable(),
@@ -632,7 +632,7 @@ export const eventPluginResult = z
 /**
  * Transport-agnostic result of processing an event publish.
  */
-export const eventProcessResult = z
+const eventProcessResult = z
 	.object({
 		statuses: z.object({
 			published: z.number(),
@@ -664,7 +664,7 @@ export const connectInboxTrackEvent = eventV1PostBody
 /**
  * URN-only radio.control event that validation accepts. `event` is required so the class is explicit.
  */
-export const connectInboxControlEvent = eventV1RadioControlPostBody
+const connectInboxControlEvent = eventV1RadioControlPostBody
 	.omit({ event: true, services: true })
 	.extend({
 		event: z.literal('de.ard.eventhub.v1.radio.control'),
@@ -675,7 +675,7 @@ export const connectInboxControlEvent = eventV1RadioControlPostBody
 /**
  * URN-only radio.data event that validation accepts. `event` is required so the class is explicit.
  */
-export const connectInboxDataEvent = eventV1RadioDataPostBody
+const connectInboxDataEvent = eventV1RadioDataPostBody
 	.omit({ event: true, services: true })
 	.extend({
 		event: z.literal('de.ard.eventhub.v1.radio.data'),
