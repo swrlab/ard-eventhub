@@ -36,17 +36,44 @@ test('runUpdateFeed exits 1 on rejected or unavailable and drains NATS', async (
 	assertEquals(await runWithOutcome('unavailable'), { code: 1, drained: 1 })
 })
 
-test('runUpdateFeed exits 1 when connect fails without draining', async () => {
+test('runUpdateFeed exits 1 when connect keeps failing without draining', async () => {
 	let drained = 0
+	let dials = 0
 	const code = await runUpdateFeed({
-		connect: () => Promise.reject(new Error('ECONNREFUSED')),
+		connect: () => {
+			dials += 1
+			return Promise.reject(new Error('connection refused'))
+		},
 		drain: () => {
 			drained += 1
 			return Promise.resolve()
 		},
+		sleep: () => Promise.resolve(),
 	})
 	assertEquals(code, 1)
+	assertEquals(dials, 5)
 	assertEquals(drained, 0)
+})
+
+test('runUpdateFeed retries a refused dial until the pod network policy is in place', async () => {
+	let dials = 0
+	const waits: number[] = []
+	const code = await runUpdateFeed({
+		connect: () => {
+			dials += 1
+			return dials < 3 ? Promise.reject(new Error('connection refused')) : Promise.resolve(stubNc)
+		},
+		drain: () => Promise.resolve(),
+		openStore: () => Promise.resolve(stubStore),
+		refresh: () => Promise.resolve('stored' as FeedOutcome),
+		sleep: (ms) => {
+			waits.push(ms)
+			return Promise.resolve()
+		},
+	})
+	assertEquals(code, 0)
+	assertEquals(dials, 3)
+	assertEquals(waits, [3_000, 3_000])
 })
 
 test('runUpdateFeed exits 1 when opening the store fails and still drains NATS', async () => {
