@@ -41,7 +41,6 @@ const dataBody = {
 	data: [
 		{ type: 'radiotext' as const, id: 0 as const, value: 'Sie hören die ARD Popnacht' },
 		{ type: 'dynlabel' as const, id: 0 as const, value: 'Sie hören die ARD Popnacht' },
-		{ type: 'rtdlplus' as const, id: 32, description: 'PROGRAM.Stationname long', value: 'SWR 3' },
 	],
 	services: [urnService],
 	creator: 'example@swr.de',
@@ -198,58 +197,10 @@ test('eventV1RadioDataPostBody rejects legacy CRID services', () => {
 	assertStrictEquals(result.success, false)
 })
 
-test('rtdlplus id 53 is accepted', () => {
+test('rtdlplus (RT+) is rejected', () => {
 	const result = eventV1RadioDataPostBody.safeParse({
 		...dataBody,
-		data: [{ type: 'rtdlplus', id: 53, value: 'vote center' }],
-	})
-	assertStrictEquals(result.success, true)
-})
-
-test('rtdlplus id 54 is rejected', () => {
-	const result = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'rtdlplus', id: 54, value: 'reserved' }],
-	})
-	assertStrictEquals(result.success, false)
-})
-
-test('rtdlplus id 55 is rejected', () => {
-	const result = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'rtdlplus', id: 55, value: 'reserved' }],
-	})
-	assertStrictEquals(result.success, false)
-})
-
-test('rtdlplus id 56 is accepted', () => {
-	const result = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'rtdlplus', id: 56, value: 'private' }],
-	})
-	assertStrictEquals(result.success, true)
-})
-
-test('rtdlplus id 63 is accepted', () => {
-	const result = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'rtdlplus', id: 63, value: 'get data' }],
-	})
-	assertStrictEquals(result.success, true)
-})
-
-test('rtdlplus id 64 is rejected', () => {
-	const result = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'rtdlplus', id: 64, value: 'out of range' }],
-	})
-	assertStrictEquals(result.success, false)
-})
-
-test('rtdlplus id -1 is rejected', () => {
-	const result = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'rtdlplus', id: -1, value: 'out of range' }],
+		data: [{ type: 'rtdlplus', id: 4, description: 'ITEM.ARTIST', value: 'Coldplay' }],
 	})
 	assertStrictEquals(result.success, false)
 })
@@ -325,12 +276,4 @@ test('every Connect event class requires a non-empty creator and a created times
 		assertStrictEquals(parseConnectInboxEvent({ ...body, created: undefined }).success, false)
 		assertStrictEquals(parseConnectInboxEvent({ ...body, created: 'yesterday' }).success, false)
 	}
-})
-
-test('rtdlplus id 0 (DUMMY_CLASS) is accepted', () => {
-	const result = eventV1RadioDataPostBody.safeParse({
-		...dataBody,
-		data: [{ type: 'rtdlplus', id: 0, value: 'dummy' }],
-	})
-	assertStrictEquals(result.success, true)
 })

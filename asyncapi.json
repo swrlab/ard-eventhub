@@ -108,7 +108,7 @@
 		"radioLivestreamData": {
 			"address": "radio/{livestreamId}/data",
 			"title": "radio/{livestreamId}/data",
-			"description": "Validation output. Cyclic radiotext / dynamic label / RT+. Retained as the latest cycle. QoS 1.",
+			"description": "Validation output. Cyclic radiotext / dynamic label. Retained as the latest cycle. QoS 1.",
 			"parameters": {
 				"livestreamId": {
 					"description": "Livestream URN (`urn:ard:permanent-livestream:…` or `urn:ard:event-livestream:…`)",
@@ -226,7 +226,7 @@
 		"sendRadioData": {
 			"action": "send",
 			"title": "Publish radio.data on inbox/{institutionId}",
-			"description": "Publish a cyclic radiotext / RT+ bundle to the institution inbox. Not accepted on HTTPS `POST /events`. Event type: [de.ard.eventhub.v1.radio.data](/event/radio.data).",
+			"description": "Publish a cyclic radiotext / dynamic label bundle to the institution inbox. Not accepted on HTTPS `POST /events`. Event type: [de.ard.eventhub.v1.radio.data](/event/radio.data).",
 			"channel": {
 				"$ref": "#/channels/inboxInstitution"
 			},
@@ -338,7 +338,7 @@
 		"receiveRadioData": {
 			"action": "receive",
 			"title": "Subscribe radio/{livestreamId}/data",
-			"description": "Validated radiotext / dynamic label / RT+ for one livestream. Retained latest cycle; QoS 1. Event type: [de.ard.eventhub.v1.radio.data](/event/radio.data).",
+			"description": "Validated radiotext / dynamic label for one livestream. Retained latest cycle; QoS 1. Event type: [de.ard.eventhub.v1.radio.data](/event/radio.data).",
 			"channel": {
 				"$ref": "#/channels/radioLivestreamData"
 			},
@@ -430,7 +430,7 @@
 			"radioData": {
 				"name": "de.ard.eventhub.v1.radio.data",
 				"title": "radio.data",
-				"summary": "Cyclic radiotext, dynamic label, and RT+/DL+ bundle.",
+				"summary": "Cyclic radiotext and dynamic label bundle.",
 				"contentType": "application/json",
 				"payload": {
 					"$ref": "#/components/schemas/eventV1RadioDataPostBody"
@@ -1329,32 +1329,10 @@
 									},
 									"required": ["type", "id", "value"],
 									"additionalProperties": false
-								},
-								{
-									"type": "object",
-									"properties": {
-										"type": {
-											"type": "string",
-											"const": "rtdlplus"
-										},
-										"id": {
-											"type": "integer",
-											"minimum": 0,
-											"maximum": 63
-										},
-										"value": {
-											"type": "string"
-										},
-										"description": {
-											"type": "string"
-										}
-									},
-									"required": ["type", "id", "value"],
-									"additionalProperties": false
 								}
 							]
 						},
-						"description": "Radiotext, dynamic label, and RT+/DL+ fields. Any combination, any length."
+						"description": "Radiotext and dynamic label fields. Any combination, any length."
 					},
 					"services": {
 						"type": "array",

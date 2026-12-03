@@ -347,7 +347,7 @@ export const buildAsyncApiDocument = () => {
 			),
 			radioLivestreamData: radioChannel(
 				radioDataTopic,
-				'Validation output. Cyclic radiotext / dynamic label / RT+. Retained as the latest cycle. QoS 1.',
+				'Validation output. Cyclic radiotext / dynamic label. Retained as the latest cycle. QoS 1.',
 				'radioData'
 			),
 			feedbackInstitution: {
@@ -382,7 +382,7 @@ export const buildAsyncApiDocument = () => {
 			),
 			sendRadioData: sendInbox(
 				`Publish radio.data on ${inboxTopic}`,
-				'Publish a cyclic radiotext / RT+ bundle to the institution inbox. Not accepted on HTTPS `POST /events`.',
+				'Publish a cyclic radiotext / dynamic label bundle to the institution inbox. Not accepted on HTTPS `POST /events`.',
 				'radioData',
 				'data'
 			),
@@ -409,7 +409,7 @@ export const buildAsyncApiDocument = () => {
 			),
 			receiveRadioData: receiveRetained(
 				`Subscribe ${radioDataTopic}`,
-				'Validated radiotext / dynamic label / RT+ for one livestream. Retained latest cycle; QoS 1.',
+				'Validated radiotext / dynamic label for one livestream. Retained latest cycle; QoS 1.',
 				'radioLivestreamData',
 				'radioData',
 				'data'
@@ -455,7 +455,7 @@ export const buildAsyncApiDocument = () => {
 				radioData: {
 					name: 'de.ard.eventhub.v1.radio.data',
 					title: 'radio.data',
-					summary: 'Cyclic radiotext, dynamic label, and RT+/DL+ bundle.',
+					summary: 'Cyclic radiotext and dynamic label bundle.',
 					contentType: 'application/json',
 					payload: schemaRef('eventV1RadioDataPostBody'),
 				},

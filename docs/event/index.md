@@ -15,4 +15,4 @@ Für jeden Livestream sind **Now** und **Control** Pflicht. **Next** und **Data*
 ## Optional
 
 - **Next:** [_radio.track.next_](./radio.track.next) — der planmäßig nächste Titel
-- **Data:** [_radio.data_](./radio.data) — Radiotext, Dynamic Label und RT+
+- **Data:** [_radio.data_](./radio.data) — Radiotext und Dynamic Label, für Publisher, die es brauchen

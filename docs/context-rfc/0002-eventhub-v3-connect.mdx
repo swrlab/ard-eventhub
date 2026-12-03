@@ -1255,6 +1255,10 @@ Control bits — `TA` and `REGIO`.
 
 Radiotext, dynamic label, and the RT+/DL+ plus services, bundled into one cyclic event.
 
+> **Update:** RT+/DL+ (`rtdlplus`) is not part of the shipped schema. `data[].type` is `radiotext` or
+> `dynlabel` only, and validation rejects `rtdlplus`. The event class itself is optional: publishers
+> send it only when they need to distribute radiotext or dynamic label.
+
 ```json
 {
 	"event": "de.ard.eventhub.v1.radio.data",
@@ -1304,6 +1308,9 @@ UECP consumers already behave, minus the fields (CT and similar) that only exist
 configuration.
 
 ### 13.3 RT+ content types
+
+> **Update:** not shipped. RT+ was dropped from `radio.data` ([§13.2](#132-deardeventhubv1radiodata)),
+> so this allowlist is reference only.
 
 The `rtdlplus` allowlist. 64 six-bit codes, so **anything outside 0–63 is invalid by construction**.
 Normative source: IEC 62106-6 Table A.2; this reproduction agrees with the

@@ -1,21 +1,23 @@
 ---
 title: 'radio.data'
-description: 'Zyklischer Radiotext, Dynamic Label und RT+.'
+description: 'Zyklischer Radiotext und Dynamic Label. Optional.'
 sidebar:
   order: 4
 ---
+
+`radio.data` ist **optional**. Wer Radiotext oder Dynamic Label über Eventhub verteilen will, sendet es. Alle anderen lassen es weg; Pflicht sind nur [_Now_ und _Control_](./index).
 
 Dieses Event ist für Eventhub Connect vorgesehen und wird über `POST /events/de.ard.eventhub.v1.radio.data` mit HTTP 400 abgelehnt. Der Publisher schreibt es auf `inbox/{institutionId}`. Nach der Eventhub Validierung liegt es retained auf `radio/{livestreamId}/data`.
 
 `services[]` ist URN-only (`id`, `publisherId` und `institutionId` als `urn:ard:…`). `start` ist ISO8601. `creator` setzt der Publisher. `created` setzt die Eventhub Validierung auf den Zeitpunkt der Zustellung und überschreibt einen mitgeschickten Wert.
 
-Zyklischer Radiotext, Dynamic Label und RT+/DL+. `cycle` ist die Wiederholzeit der Quelle in Sekunden.
+Zyklischer Radiotext und Dynamic Label. `cycle` ist die Wiederholzeit der Quelle in Sekunden.
 
-`data[].type` ist `radiotext`, `dynlabel` oder `rtdlplus`. Für `radiotext` und `dynlabel` ist `id` immer `0`. Für `rtdlplus` gilt die RT+-Allowlist: `0`–`53` und `56`–`63` sind gültig, `54` und `55` sind reserviert und werden abgelehnt. Die vollständige IEC-62106-6-Tabelle steht im [RFC §13.3](https://swrlab.github.io/ard-eventhub/context-rfc/eventhub-v3-connect#133-rt-content-types).
+`data[].type` ist `radiotext` oder `dynlabel`, `id` ist immer `0`. RT+ und DL+ (`rtdlplus`) werden nicht unterstützt; die Eventhub Validierung lehnt ein solches Element ab.
 
 ## Beispiel
 
-**Minimal** setzt die Pflichtfelder und ein `data`-Element. **Maximal** ist der Diff dagegen und markiert `description` sowie `dynlabel` und `rtdlplus`. `created` setzt die Eventhub Validierung.
+**Minimal** setzt die Pflichtfelder und ein `data`-Element. **Maximal** ist der Diff dagegen und markiert `description` sowie `dynlabel`. `created` setzt die Eventhub Validierung.
 
 ### Minimal
 
@@ -82,24 +84,6 @@ Zyklischer Radiotext, Dynamic Label und RT+/DL+. `cycle` ist die Wiederholzeit d
 			"id": 0,
 			"description": "Dynamic Label",
 			"value": "Sie hören die ARD Popnacht"
-		},
-		{
-			"type": "rtdlplus",
-			"id": 32,
-			"description": "PROGRAM.Stationname long",
-			"value": "SWR 3"
-		},
-		{
-			"type": "rtdlplus",
-			"id": 4,
-			"description": "ITEM.ARTIST",
-			"value": "Coldplay"
-		},
-		{
-			"type": "rtdlplus",
-			"id": 1,
-			"description": "ITEM.TITLE",
-			"value": "Clocks"
 		}
 	],
 	"services": [
