@@ -1,10 +1,11 @@
 import type { Context } from 'hono'
 import { getConnInfo, serveStatic } from '@hono/bun'
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
 import { mcpHandler } from '../mcp/handler.ts'
 import { api } from './api.ts'
-import { manifestPath, staticRoot, uiAllowCidr, useHmr } from './env.ts'
-import { ipAllowed, parseAllowCidrs } from './policy.ts'
+import { availableZones, manifestPath, stage, staticRoot, uiAllowCidr, useHmr } from './env.ts'
+import { ipAllowed, parseAllowCidrs, siblingOrigin } from './policy.ts'
 import { readManifest, renderShell } from './shell.ts'
 
 const cidrs = parseAllowCidrs(uiAllowCidr)
@@ -31,6 +32,14 @@ app.use('*', async (c, next) => {
 	c.header('referrer-policy', 'no-referrer')
 	return c.res
 })
+// The connections board of every zone reads this zone's API from the browser. Only those origins get CORS.
+app.use(
+	'/api/*',
+	cors({
+		origin: (origin, c) => siblingOrigin(origin, new URL(c.req.url).hostname, availableZones, stage),
+		allowMethods: ['GET', 'HEAD'],
+	})
+)
 app.use('/api/*', async (c, next) => {
 	await next()
 	c.header('cache-control', 'no-store')

@@ -11,6 +11,7 @@ const meta = ref<MetaReport | null>(null)
 const cluster = ref<ClusterReport | null>(null)
 const clusterError = ref<string | null>(null)
 provide('now', now)
+provide('meta', meta)
 
 const nav = [
 	{ to: '/on-air', label: 'on-air' },

@@ -10,6 +10,7 @@ import {
 	ipAllowed,
 	parseAllowCidrs,
 	parseTailFilter,
+	siblingOrigin,
 	tailCloseMessage,
 	tailTopicFromQuery,
 } from './policy.ts'
@@ -84,4 +85,20 @@ test('source CIDR allow-list is empty-open and matches IPv4 ranges', () => {
 	assertEquals(ipAllowed('192.168.1.8', parseAllowCidrs('10.0.0.0/8')), false)
 	assertEquals(ipAllowed('::ffff:10.9.0.1', parseAllowCidrs('10.0.0.0/8')), true)
 	assertEquals(ipAllowed('10.1.2.3', ['0.0.0.0/0']), true)
+})
+
+test('siblingOrigin allows the UI of a configured zone on the same stage and domain', () => {
+	const zones = ['bad', 'mnz', 'stg']
+	const host = 'eventhub-connect-mnz-dev.swr.cn.ard.de'
+	const peer = 'https://eventhub-connect-stg-dev.swr.cn.ard.de'
+	assertEquals(siblingOrigin(peer, host, zones, 'dev'), peer)
+	assertEquals(siblingOrigin(peer, 'eventhub-connect-mnz-dev.swr.ard', zones, 'dev'), null)
+	assertEquals(siblingOrigin('https://eventhub-connect-stg-prod.swr.cn.ard.de', host, zones, 'dev'), null)
+	assertEquals(siblingOrigin('https://eventhub-connect-xyz-dev.swr.cn.ard.de', host, zones, 'dev'), null)
+	assertEquals(siblingOrigin('https://evil.example', host, zones, 'dev'), null)
+	assertEquals(siblingOrigin('https://eventhub-connect-stg-dev.swr.cn.ard.de.evil.example', host, zones, 'dev'), null)
+	assertEquals(siblingOrigin(`${peer}/path`, host, zones, 'dev'), null)
+	assertEquals(siblingOrigin('null', host, zones, 'dev'), null)
+	assertEquals(siblingOrigin(peer, host, [], 'dev'), null)
+	assertEquals(siblingOrigin(peer, host, zones, ''), null)
 })

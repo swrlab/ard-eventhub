@@ -56,6 +56,6 @@ Die Rotation ist additiv, weil der Name das Ausstellungsdatum trägt:
 1. `pub-swr-2027-01-15` kommt neben `pub-swr-2026-06-26`, gleiche Rechte, neues Passwort.
 2. Config-Reload. Beide Kennungen gelten.
 3. Das Haus stellt den Client um, wann es passt. Dieselbe Client-ID behält die Session, inklusive wartender QoS-1-Nachrichten. Topics bleiben, das Datum steht in keinem Topic.
-4. Wenn die Operator-UI keine Verbindung mehr auf dem alten Namen zeigt, wird der alte User entfernt und noch einmal geladen.
+4. Wenn die Operator-UI unter „connections“ in der Spalte „total“ keine Verbindung mehr auf dem alten Namen zeigt und alle Zonen geantwortet haben, wird der alte User entfernt und noch einmal geladen.
 
 Ein entzogener User verliert die Verbindung beim Reload. Der nächste Connect scheitert an der Anmeldung.

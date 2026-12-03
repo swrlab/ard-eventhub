@@ -80,3 +80,20 @@ test('createPoller reports a transport failure through error', async () => {
 		globalThis.fetch = originalFetch
 	}
 })
+
+test('createPoller uses a custom loader and reports what it throws', async () => {
+	let fail = false
+	const poller = createPoller<{ path: string }>(
+		() => '/api/key',
+		async (path) => {
+			if (fail) throw new Error('own zone down')
+			return { path }
+		}
+	)
+	await poller.tick()
+	assertEquals(poller.data.value, { path: '/api/key' })
+	fail = true
+	await poller.tick()
+	assertEquals(poller.error.value, 'own zone down')
+	assertEquals(poller.data.value, { path: '/api/key' })
+})

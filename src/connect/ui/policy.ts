@@ -177,3 +177,35 @@ export const parseAllowCidrs = (raw: string): string[] =>
 		.split(',')
 		.map((entry) => entry.trim())
 		.filter((entry) => entry.length > 0)
+
+/**
+ * The origin of another zone's operator UI, so that page may read this API across origins.
+ * UI hosts are `eventhub-connect-<zone>-<stage>.<domain>`. The origin must name a configured zone and this
+ * process's stage, and it must sit on the same domain as the request host. Any other origin gets no CORS header.
+ * @param origin - `Origin` request header
+ * @param requestHost - Hostname this request was sent to, without a port
+ * @param zones - Configured zones (`AVAILABLE_ZONES`)
+ * @param stage - This process's stage
+ * @returns The origin to echo in `access-control-allow-origin`, or null
+ */
+export const siblingOrigin = (
+	origin: string,
+	requestHost: string,
+	zones: readonly string[],
+	stage: string
+): string | null => {
+	if (!origin || !stage || zones.length === 0) return null
+	let url: URL
+	try {
+		url = new URL(origin)
+	} catch {
+		return null
+	}
+	if (url.origin !== origin || (url.protocol !== 'https:' && url.protocol !== 'http:')) return null
+	const dot = url.hostname.indexOf('.')
+	const hostDot = requestHost.indexOf('.')
+	if (dot <= 0 || hostDot <= 0) return null
+	if (url.hostname.slice(dot) !== requestHost.slice(hostDot).toLowerCase()) return null
+	const label = url.hostname.slice(0, dot)
+	return zones.some((zone) => label === `eventhub-connect-${zone}-${stage}`) ? origin : null
+}

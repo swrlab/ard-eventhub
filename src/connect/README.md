@@ -61,14 +61,14 @@ Panels:
 
 - **On-air.** Last retained message per `radio.{livestream}`, oldest last-event first.
 - **Feed.** The snapshot this process is authorizing with, plus the `allowed-livestreams.json` overlay, as one list (`knownLivestreams`). A feed row's id is the item `externalId`, the livestream URN publishers send, not the fusion id. Overlay rows are topics absent from the core feed. They add a publish permission: `publisherId` must be one of the entry's `publisherIds`, and the institution is still that publisher's house in the feed. A topic with several publishers gets one row per publisher. The livestream title opens that station's tail.
-- **Connections.** Users from `NATS_USERS_CONF` (default `infra/nats/nats-users.conf`) plus `/connz`. Usernames and allow-lists only.
+- **Connections.** Users from `NATS_USERS_CONF` (default `infra/nats/nats-users.conf`) plus `/connz`. Usernames and allow-lists only. Each zone only sees its own NATS node, so the browser also reads `/api/connections` from every other zone in `AVAILABLE_ZONES` on the same stage and merges them. `local` counts sockets on this zone's node, `total` counts every zone that answered. A zone that does not answer within 5 seconds is marked in the zone line and left out of `total`. Locally, without `ZONE` and `STAGE`, only the own report is read.
 - **Rejections.** Retained `feedback.>` plus what arrived while this process was up. `?institution=` filters one house. Each row expands to the rejected event as JSON.
 - **Cluster.** `/varz`, `/connz`, `/routez`, `/jsz`, sampled until each node behind the monitor URL has answered. Each machine's monitor is its own pod, so peers on other machines have no stats. They come from `/routez` remote names and raft replicas: a live route shows `routed · not sampled`, and a raft peer without a route shows `unreachable`. Only the meta leader reports raft replicas, so the raft section appears only on the machine whose node currently leads.
 - **Tail.** Default filter `radio/+/track/playing` (MQTT). The page rewrites that to the NATS subject `radio.*.track.playing` and shows the subject under the field. Incoming frames are shown as MQTT topics. The browser opens NATS WebSocket as `sub-ui` (no password) and subscribes itself. Closes after 2 minutes with no click, key, or scroll, and after 30 minutes even if someone is still there. Over 20 frames/s the page drops frames and shows `sampled`. Reopening is a click.
 
 `UI_HOST` (default `0.0.0.0`), `UI_PORT` (default `4173`). `UI_ALLOW_CIDR` is a comma-separated source list checked against the socket address. Empty allows every peer, which is the local default. Set it when the UI is reachable on a shared network.
 
-`AVAILABLE_ZONES` and `AVAILABLE_STAGES` are comma-separated lists for the header dropdowns. Clusters set `bad,mnz,stg` and `dev,test,prod`. Empty hides them.
+`AVAILABLE_ZONES` and `AVAILABLE_STAGES` are comma-separated lists for the header dropdowns. Clusters set `bad,mnz,stg` and `dev,test,prod`. Empty hides them. `/api/*` sends CORS headers only to `https://eventhub-connect-<zone>-<stage>.<domain>`, where the zone is in `AVAILABLE_ZONES`, the stage is this process's `STAGE`, and the domain is the one the request came in on. Other origins get no CORS header.
 
 Tail limits are also in the page footer.
 

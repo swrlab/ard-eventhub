@@ -157,6 +157,37 @@ export type ConnectionsReport = {
 	connections: LiveConnection[]
 }
 
+/** One zone's `/api/connections` as the browser saw it. */
+export type ZoneStatus = {
+	zone: string
+	/** True for the zone that served this page. */
+	local: boolean
+	at: string | null
+	/** Transport failure, or the monitor error that zone reported. */
+	error: string | null
+}
+
+/** A user row with sockets on this zone's node and on every zone that answered. */
+export type ZoneUserRow = Omit<UserRow, 'connections'> & {
+	local: number
+	total: number
+}
+
+export type ZoneConnection = LiveConnection & {
+	zone: string
+	local: boolean
+}
+
+/** The connections board after the browser merged every configured zone. */
+export type ZoneConnectionsBoard = {
+	at: string
+	error: string | null
+	note: string | null
+	zones: ZoneStatus[]
+	users: ZoneUserRow[]
+	connections: ZoneConnection[]
+}
+
 export type OnAirTrack = {
 	title: string | null
 	artist: string | null

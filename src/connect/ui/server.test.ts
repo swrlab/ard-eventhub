@@ -63,3 +63,9 @@ test('rejections carry the rejected event', async () => {
 	const body = await (await app.request(`http://ui.test/api/rejections?institution=${institution}`)).json()
 	assertEquals(body.rejections[0].event, { title: 'x' })
 })
+
+test('api answers a foreign origin without a CORS header', async () => {
+	const res = await app.request('http://ui.test/api/meta', { headers: { origin: 'https://evil.example' } })
+	assertEquals(res.status, 200)
+	assertEquals(res.headers.get('access-control-allow-origin'), null)
+})
