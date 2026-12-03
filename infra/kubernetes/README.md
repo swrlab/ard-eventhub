@@ -73,7 +73,6 @@ Every hub shows all three machines. Add machines in [`services/beszel/hub/config
 ## Registry
 
 ```sh
-just registry-local-setup    # log in to every host's registry
 just registry-sync-all       # copy external-images.txt to every host
 just build-container         # build eventhub-connect and push it to every host
 ```
