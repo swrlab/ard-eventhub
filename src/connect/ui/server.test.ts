@@ -1,5 +1,6 @@
 import { test } from '@cross/test'
 import { assertEquals } from '@std/assert'
+import packageJson from '../../../package.json' with { type: 'json' }
 import { natsUser } from '../env.ts'
 import { serveTestFeed } from '../feed/test-feed.ts'
 import { parseRejection } from './rejections.ts'
@@ -15,6 +16,7 @@ test('stats routes answer without a websocket', async () => {
 	assertEquals(metaRes.headers.get('cache-control'), 'no-store')
 	const metaBody = await metaRes.json()
 	assertEquals(metaBody.user, natsUser)
+	assertEquals(metaBody.version, packageJson.version)
 	assertEquals(String(metaBody.natsUrl).includes('@'), false)
 	assertEquals(JSON.stringify(metaBody).includes('password'), false)
 	assertEquals(feedRes.status, 200)
