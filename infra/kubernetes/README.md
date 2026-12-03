@@ -57,7 +57,7 @@ Secrets live as `*.sops.*` files next to the manifests. The `k8s-*` recipes decr
 
 - Certificates: `just tls-store <stage> tls.crt`, then apply and restart NATS. See [Certificates](../../docs/development/certificates.md).
 - NATS route password: one per stage. A rotation splits the stage until NATS restarts on all three machines.
-- NATS users: `services/nats/users/nats-users.sops.conf`, one list for every stage. Edit it with `sops <file>`, then apply. Service users and `sub-ui` must keep the same permissions as the local fixture in `infra/nats/nats-users.conf`.
+- NATS users: `services/nats/users/nats-users.sops.conf`, one list for every stage. Edit it with `just nats-config`, then apply. Service users and `sub-ui` must keep the same permissions as the local fixture in `infra/nats/nats-users.conf`.
 - Connect's NATS login must match the hash in the NATS users file.
 
 ## Logs

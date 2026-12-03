@@ -21,6 +21,7 @@ CONNECT_PROD := K8S / 'environments/prod/connect.yaml'
 BESZEL_HUB := K8S / 'services/beszel/hub/secret.yaml'
 BESZEL_TLS := K8S / 'services/beszel/hub/tls.yaml'
 K8S_NATS_USERS := K8S / 'services/nats/users/nats-users.conf'
+K8S_NATS_USERS_SOPS := K8S / 'services/nats/users/nats-users.sops.conf'
 ARD_CA := K8S / 'components/ard-ca'
 
 # decrypt sops files into gitignored files kustomize reads
@@ -39,7 +40,7 @@ _k8s-decrypt:
 	just --yes decrypt-key {{ K8S / 'environments/prod/connect.sops.yaml' }}
 	just --yes decrypt-key {{ K8S / 'services/beszel/hub/secret.sops.yaml' }}
 	just --yes decrypt-key {{ K8S / 'services/beszel/hub/tls.sops.yaml' }}
-	just --yes decrypt-key {{ K8S / 'services/nats/users/nats-users.sops.conf' }}
+	just --yes decrypt-key {{ K8S_NATS_USERS_SOPS }}
 	sops exec-env --same-process .env.k3s.sops.yaml "just _ard-ca '{{ ARD_CA }}'"
 
 # delete the plaintext kustomize inputs after rendering or applying

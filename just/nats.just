@@ -6,6 +6,10 @@ NATS_STORE := source_directory() / '../.local/nats'
 NATS_RUNTIME_CONF := NATS_STORE / 'nats.conf'
 NATS_RUNTIME_USERS := NATS_STORE / 'nats-users.conf'
 NATS_DEFAULT_INSTITUTION := 'urn:ard:institution:a3004ff924ece1a2'
+NATS_TOKENS := source_directory() / '../.local/tkn'
+# Hex doubles the length: 48 to 72 characters. bcrypt ignores everything past 72.
+NATS_PASSWORD_BYTES_MIN := '24'
+NATS_PASSWORD_BYTES_MAX := '36'
 
 # copy committed NATS config into the writable runtime dir (hot-reload edits this copy)
 [group('NATS')]
@@ -140,6 +144,17 @@ nats-reload:
 	echo 'no local nats-server pid and no docker container eventhub-nats' >&2
 	exit 1
 
+# decrypt the Kubernetes NATS users file for editing, then re-encrypt it after a confirm
+[group('NATS')]
+nats-config: && _nats-config-encrypt
+	sops decrypt --output {{ quote(K8S_NATS_USERS) }} {{ quote(K8S_NATS_USERS_SOPS) }}
+
+# re-encrypt the edited Kubernetes NATS users file and delete the plaintext
+[confirm('Edit services/nats/users/nats-users.conf, then type yes to re-encrypt it...')]
+_nats-config-encrypt:
+	sops encrypt --output {{ quote(K8S_NATS_USERS_SOPS) }} {{ quote(K8S_NATS_USERS) }}
+	rm -f {{ quote(K8S_NATS_USERS) }}
+
 # print a bcrypt hash for nats-users.conf (`nats server passwd`, else Apache `htpasswd -B`)
 [group('NATS')]
 nats-passwd password:
@@ -156,6 +171,19 @@ nats-passwd password:
 	fi
 	echo 'need the nats CLI (brew install nats-io) or htpasswd' >&2
 	exit 1
+
+# create a random NATS password of random length and its bcrypt hash in a new file under .local/tkn (line 1 password, line 2 hash)
+[group('NATS')]
+create-nats-password:
+	#!/usr/bin/env bash
+	set -euo pipefail
+	bytes=$(({{ NATS_PASSWORD_BYTES_MIN }} + RANDOM % ({{ NATS_PASSWORD_BYTES_MAX }} - {{ NATS_PASSWORD_BYTES_MIN }} + 1)))
+	password=$(openssl rand -hex "$bytes")
+	hash=$(just nats-passwd "$password")
+	mkdir -p {{ quote(NATS_TOKENS) }}
+	file=$(mktemp {{ quote(NATS_TOKENS) }}/"$(date -u +%Y%m%dT%H%M%SZ).XXXXXX")
+	printf '%s\n%s\n' "$password" "$hash" > "$file"
+	echo "$file"
 
 # stream local nats-server logs
 [group('NATS')]
