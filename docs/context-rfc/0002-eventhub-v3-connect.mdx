@@ -1458,7 +1458,8 @@ state for every station without a history store or a replay.
 [§14.4](#144-the-socket-must-not-become-a-monitoring-feed).
 
 - Subject filter, defaulting to something narrower than `radio.>`.
-- A **sampled badge** whenever the rate limit is dropping frames.
+- A **sampled badge** whenever the rate limit is dropping frames. Removed, see the update in
+  [§14.4](#144-the-socket-must-not-become-a-monitoring-feed).
 - Pretty-printed payload, copy-as-JSON.
 - The close reason, displayed rather than swallowed.
 
@@ -1519,6 +1520,10 @@ indefinitely. So:
 - **Per-connection rate limit with a visible "sampled" badge.** A tab tailing `radio.>` at cyclic
   `radio.data` volume will drop frames or grow without bound; the default filter should be narrower
   than everything, and sampling must be shown rather than hidden.
+
+> **Update:** the rate limit and the sampled badge were removed. The browser subscribes to NATS
+> itself, so dropping frames in the page never reduced broker fan-out. The page shows every frame
+> and keeps the newest 200.
 
 ### 14.5 No login, and what that forces
 

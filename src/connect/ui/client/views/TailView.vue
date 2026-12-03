@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import type { NatsConnection, Subscription } from '@nats-io/nats-core'
-import type { MetaReport, RateWindow, TailEvent } from '#types'
+import type { MetaReport, TailEvent } from '#types'
 import { wsconnect } from '@nats-io/nats-core'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { natsSubjectToMqttTopic } from '../../../../utils/nats/subjects.ts'
 import {
 	DEFAULT_TAIL_FILTER,
-	admitTailEvent,
 	evaluateTail,
 	parseTailFilter,
 	tailCloseMessage,
@@ -36,7 +35,6 @@ const filter = ref(
 const closeMessage = ref<string | null>(null)
 const connecting = ref(false)
 const events = ref<TailEvent[]>([])
-const dropped = ref(0)
 const copied = ref<number | null>(null)
 /** Row display: full JSON body, or one line of type, title, artist. */
 const view = ref<'json' | 'line'>('json')
@@ -46,13 +44,11 @@ let sub: Subscription | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let openedAt = 0
 let lastBeat = 0
-let rate: RateWindow = { windowStart: 0, forwarded: 0, dropped: 0 }
 let session = 0
 
 const parsedFilter = computed(() => parseTailFilter(filter.value))
 const natsSubject = computed(() => (parsedFilter.value.ok ? parsedFilter.value.subject : ''))
-const wide = computed(() => parsedFilter.value.ok && parsedFilter.value.subject.endsWith('>'))
-const live = computed(() => tailPhase.value === 'live' || tailPhase.value === 'sampled')
+const live = computed(() => tailPhase.value === 'live')
 
 watch(
 	() => route.query.filter,
@@ -127,7 +123,6 @@ const watchTail = async (): Promise<void> => {
 	const generation = session
 	closeMessage.value = null
 	events.value = []
-	dropped.value = 0
 	await router.replace({ query: { filter: parsed.topic } })
 	if (generation !== session) return
 	let wsUrl = ''
@@ -162,7 +157,6 @@ const watchTail = async (): Promise<void> => {
 		nc = opened
 		openedAt = Date.now()
 		lastBeat = openedAt
-		rate = { windowStart: openedAt, forwarded: 0, dropped: 0 }
 		tailPhase.value = 'live'
 		window.addEventListener('pointerdown', onActivity)
 		window.addEventListener('keydown', onActivity)
@@ -194,14 +188,6 @@ const watchTail = async (): Promise<void> => {
 		sub = subscription
 		for await (const msg of subscription) {
 			if (generation !== session) return
-			const now = Date.now()
-			const decision = admitTailEvent(rate, now)
-			rate = decision.rate
-			if (!decision.forward) {
-				dropped.value = decision.rate.dropped
-				tailPhase.value = 'sampled'
-				continue
-			}
 			const text = msg.string()
 			let payload: unknown = text
 			if (msg.data.byteLength > 65_536) payload = { truncated: true, bytes: msg.data.byteLength }
@@ -216,10 +202,8 @@ const watchTail = async (): Promise<void> => {
 				subject: msg.subject,
 				at: new Date().toISOString(),
 				payload,
-				sampled: decision.sampled,
 			})
 			if (events.value.length > 200) events.value.pop()
-			if (decision.sampled) tailPhase.value = 'sampled'
 		}
 		if (generation === session) {
 			if (!closeMessage.value) closeMessage.value = tailCloseMessage('nats')
@@ -298,7 +282,7 @@ onUnmounted(stop)
 				:key="preset.filter"
 				type="button"
 				class="press"
-				:class="filter === preset.filter ? 'text-link' : ''"
+				:aria-pressed="filter === preset.filter"
 				@click="usePreset(preset.filter)"
 			>
 				{{ preset.label }}
@@ -309,7 +293,6 @@ onUnmounted(stop)
 					:key="mode"
 					type="button"
 					class="press"
-					:class="view === mode ? 'text-link' : ''"
 					:aria-pressed="view === mode"
 					@click="view = mode"
 				>
@@ -317,11 +300,7 @@ onUnmounted(stop)
 				</button>
 			</span>
 		</div>
-		<p v-if="wide && !closeMessage" class="mb-3 font-mono text-sm text-warning">
-			Der Filter ist sehr weit gefasst. Ab 20 Meldungen pro Sekunde lässt die Ansicht welche aus und markiert sie.
-		</p>
 		<p v-if="closeMessage" class="mb-3 font-mono text-sm text-warning">{{ closeMessage }}</p>
-		<p v-if="tailPhase === 'sampled'" class="mb-3 font-mono text-sm text-warning">sampled · dropped {{ dropped }}</p>
 		<p v-if="!events.length && !closeMessage && !live" class="font-mono text-sm text-muted">
 			{{ connecting ? 'connecting' : 'not watching' }}
 		</p>
@@ -331,7 +310,6 @@ onUnmounted(stop)
 				<span class="truncate text-text" :title="natsSubjectToMqttTopic(item.subject)">{{
 					tailLine(item.payload)
 				}}</span>
-				<span v-if="item.sampled" class="shrink-0 text-warning">sampled</span>
 			</li>
 		</ol>
 		<ol v-else class="min-h-0 flex-1 space-y-4 overflow-auto">
@@ -340,7 +318,6 @@ onUnmounted(stop)
 					<p class="font-mono text-xs text-muted/80">
 						<span>{{ formatClock(item.at) }}</span>
 						<span class="text-heading"> {{ natsSubjectToMqttTopic(item.subject) }}</span>
-						<span v-if="item.sampled" class="text-warning"> sampled</span>
 					</p>
 					<button type="button" class="press" @click="copyPayload(item.payload, index)">
 						{{ copied === index ? 'copied' : 'copy json' }}

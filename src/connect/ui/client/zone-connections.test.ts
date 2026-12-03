@@ -9,7 +9,6 @@ const meta = (over: Partial<MetaReport> = {}): MetaReport => ({
 	pollMs: 8000,
 	tailIdleMs: 0,
 	tailCapMs: 0,
-	tailPerSecond: 0,
 	defaultFilter: '',
 	monitor: '',
 	natsUrl: '',

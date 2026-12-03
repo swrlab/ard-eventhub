@@ -18,7 +18,7 @@ import {
 } from './env.ts'
 import { errorMessage } from './json.ts'
 import { foldOnAir, nameOnAirStations } from './on-air.ts'
-import { DEFAULT_TAIL_FILTER, STATS_POLL_MS, TAIL_CAP_MS, TAIL_IDLE_MS, TAIL_MAX_PER_SECOND } from './policy.ts'
+import { DEFAULT_TAIL_FILTER, STATS_POLL_MS, TAIL_CAP_MS, TAIL_IDLE_MS } from './policy.ts'
 import { filterRejections, mergeRejections, parseRejection } from './rejections.ts'
 import { readRetained } from './retained.ts'
 import { currentConnection, rejectionLog } from './session.ts'
@@ -36,7 +36,6 @@ const meta = (): MetaReport => ({
 	pollMs: STATS_POLL_MS,
 	tailIdleMs: TAIL_IDLE_MS,
 	tailCapMs: TAIL_CAP_MS,
-	tailPerSecond: TAIL_MAX_PER_SECOND,
 	defaultFilter: DEFAULT_TAIL_FILTER,
 	monitor: natsMonitorUrl,
 	natsUrl,

@@ -58,7 +58,6 @@ export type MetaReport = {
 	pollMs: number
 	tailIdleMs: number
 	tailCapMs: number
-	tailPerSecond: number
 	/** MQTT topic the tail field starts from. The page subscribes the NATS subject. */
 	defaultFilter: string
 	monitor: string
@@ -407,18 +406,11 @@ export type TailClock = {
 	lastBeatAt: number
 }
 
-export type RateWindow = {
-	windowStart: number
-	forwarded: number
-	dropped: number
-}
-
 /** One frame the live tail shows. */
 export type TailEvent = {
 	subject: string
 	at: string
 	payload: unknown
-	sampled: boolean
 }
 
 export type ConfiguredUser = {

@@ -4,8 +4,6 @@ import {
 	DEFAULT_TAIL_FILTER,
 	TAIL_CAP_MS,
 	TAIL_IDLE_MS,
-	TAIL_MAX_PER_SECOND,
-	admitTailEvent,
 	evaluateTail,
 	ipAllowed,
 	parseAllowCidrs,
@@ -21,23 +19,6 @@ test('tail closes on idle and the 30 minute cap wins when both are due', () => {
 	assertEquals(evaluateTail({ openedAt: 0, lastBeatAt: TAIL_CAP_MS - 1 }, TAIL_CAP_MS), 'cap')
 	assertEquals(tailCloseMessage('cap'), 'live tail stopped after 30 minutes, resume')
 	assertEquals(tailCloseMessage('idle'), 'live tail stopped after 2 minutes with no one watching')
-})
-
-test('tail drops frames past the per-second cap and marks them sampled', () => {
-	let rate = { windowStart: 1_000, forwarded: 0, dropped: 0 }
-	for (let i = 0; i < TAIL_MAX_PER_SECOND; i++) {
-		const decision = admitTailEvent(rate, 1_500)
-		rate = decision.rate
-		assertEquals(decision.forward, true)
-		assertEquals(decision.sampled, false)
-	}
-	const dropped = admitTailEvent(rate, 1_500)
-	assertEquals(dropped.forward, false)
-	assertEquals(dropped.sampled, true)
-	assertEquals(dropped.rate.dropped, 1)
-	const later = admitTailEvent(dropped.rate, 2_600)
-	assertEquals(later.forward, true)
-	assertEquals(later.sampled, true)
 })
 
 test('tail filter accepts an MQTT topic and subscribes the NATS subject', () => {

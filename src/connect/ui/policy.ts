@@ -1,4 +1,4 @@
-import type { RateWindow, TailClock, TailCloseReason } from '#types'
+import type { TailClock, TailCloseReason } from '#types'
 import { mqttTopicToNatsSubject, natsSubjectToMqttTopic } from '../../utils/nats/subjects.ts'
 
 /**
@@ -17,9 +17,6 @@ export const TAIL_IDLE_MS = 2 * 60 * 1000
 
 /** Close a tail this long after open, even if the operator is still there. */
 export const TAIL_CAP_MS = 30 * 60 * 1000
-
-/** Forwarded frames per tail per second. The rest are dropped and marked sampled. */
-export const TAIL_MAX_PER_SECOND = 20
 
 /** Narrower than `radio/#`. Cyclic `radio/+/data` must not be the default. */
 export const DEFAULT_TAIL_FILTER = 'radio/+/track/playing'
@@ -55,26 +52,6 @@ export const tailCloseMessage = (reason: TailCloseReason): string => {
 		case 'denied':
 			return 'live tail stopped, this user cannot subscribe to that subject'
 	}
-}
-
-/**
- * Accept one inbound frame into the per-tail rate window.
- * @param rate - Window state
- * @param now - Current time in ms
- * @returns Next window, whether to forward, and whether this tail has dropped frames
- */
-export const admitTailEvent = (
-	rate: RateWindow,
-	now: number
-): { rate: RateWindow; forward: boolean; sampled: boolean } => {
-	const fresh: RateWindow =
-		now - rate.windowStart >= 1000 ? { windowStart: now, forwarded: 0, dropped: rate.dropped } : rate
-	if (fresh.forwarded >= TAIL_MAX_PER_SECOND) {
-		const next: RateWindow = { ...fresh, dropped: fresh.dropped + 1 }
-		return { rate: next, forward: false, sampled: true }
-	}
-	const next: RateWindow = { ...fresh, forwarded: fresh.forwarded + 1 }
-	return { rate: next, forward: true, sampled: next.dropped > 0 }
 }
 
 const RADIO_FILTER_RE = /^radio(\.[A-Za-z0-9_:*.>-]+)?$/
