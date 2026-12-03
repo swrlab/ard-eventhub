@@ -4,7 +4,7 @@ import { z } from 'zod'
  * Deployment stage.
  * @see https://github.com/swrlab/ard-eventhub/blob/main/docs/STAGES.md
  */
-export const stage = z.enum(['dev', 'prod', 'test'])
+const stage = z.enum(['dev', 'prod', 'test'])
 
 const liveradioCredential = z.object({
 	coreId: z.string(),
@@ -23,7 +23,7 @@ const liveRadioEndpoint = z.object({
 /**
  * DTS integration keys loaded from env.
  */
-export const dtsKeys = z.object({
+const dtsKeys = z.object({
 	credentials: z.object({
 		dashboardToken: z.string(),
 		liveradio: z.array(liveradioCredential),
@@ -42,12 +42,12 @@ export const dtsKeys = z.object({
 /**
  * Radioplayer API key map loaded from env.
  */
-export const radioplayerApiKeys = z.record(z.string(), z.string())
+const radioplayerApiKeys = z.record(z.string(), z.string())
 
 /**
  * DTS LiveRadio event payload (fields nullable because excludeFields can strip them).
  */
-export const liveRadioEvent = z.object({
+const liveRadioEvent = z.object({
 	broadcastId: z.string().nullable(),
 	contentId: z.string().nullable(),
 	type: z.string().nullable(),
@@ -76,7 +76,7 @@ export const liveRadioEvent = z.object({
 /**
  * Single allow-listed Eventhub user from `src/config/users-$stage.json`.
  */
-export const configUser = z.object({
+const configUser = z.object({
 	email: z.string(),
 	institutionId: z.string(),
 	institution: z.string(),
@@ -93,7 +93,7 @@ export const usersConfig = z.object({
  * Livestream topic that may be published even though it is absent from the ARD feed.
  * @see docs/user/common-ids.md
  */
-export const allowedLivestream = z.object({
+const allowedLivestream = z.object({
 	id: z.string(),
 	name: z.string(),
 	/** Publishers allowed to send this topic. A sender may use any of them. */
@@ -115,5 +115,3 @@ export type RadioplayerApiKeys = z.infer<typeof radioplayerApiKeys>
 export type LiveRadioEvent = z.infer<typeof liveRadioEvent>
 export type PermittedExcludedFields = DTSKeys['permittedExcludedFields']
 export type ConfigUser = z.infer<typeof configUser>
-export type AllowedLivestream = z.infer<typeof allowedLivestream>
-export type AllowedLivestreamsConfig = z.infer<typeof allowedLivestreamsConfig>

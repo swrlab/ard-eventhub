@@ -1,9 +1,5 @@
-import { spawnSync } from 'node:child_process'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import process from 'node:process'
 import { test } from '@cross/test'
-import { assert, assertEquals, assertRejects } from '@std/assert'
+import { assertEquals, assertRejects } from '@std/assert'
 import { natsAccess } from './_client.ts'
 import { inboxMqttTopic, inboxSubject } from './subjects.ts'
 import {
@@ -23,7 +19,6 @@ const SUB_ARD_SOUNDS = 'sub-ard-sounds-2026-06-26'
 const SVC_INGEST = 'svc-ingest'
 
 const MQTT_V311 = 4
-const USERS_FILE = join(import.meta.dir, '../../../.local/nats/nats-users.conf')
 
 /**
  * Publish MQTT QoS 1 and return whether the client accepted it.
