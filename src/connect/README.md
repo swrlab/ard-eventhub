@@ -64,7 +64,7 @@ Panels:
 
 `AVAILABLE_ZONES` and `AVAILABLE_STAGES` fill the header dropdowns; empty hides them. `/api/*` sends CORS headers only to `https://eventhub-connect-<zone>-<stage>.<domain>` for a zone in `AVAILABLE_ZONES`, this process's `STAGE`, and the request's domain.
 
-The favicon is colored by `STAGE` (dev red, test orange, prod green, otherwise ARD blue). Safari ignores SVG icons, so [`ui/favicons/`](ui/favicons/) also has PNG exports from Figma.
+The favicon is an on-air signal on a tile colored by `STAGE` (dev red, test orange, prod green, otherwise ARD blue). Safari ignores SVG icons, so [`ui/favicons/`](ui/favicons/) also has PNGs: the 32px icon exported from Figma, and the square 180px `apple-touch-icon` from the Figma `Touch Icon` component, which iOS rounds itself.
 
 ## MCP
 

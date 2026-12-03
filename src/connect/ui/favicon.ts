@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** Stages with their own favicon color. Design source: Figma "Connect Dashboard" page, component `Favicon`. */
+/** Stages with their own favicon color. Design source: Figma "Connect Dashboard" page, components `Favicon` (SVG, 32px) and `Touch Icon` (180px). */
 const FAVICON_STAGES = ['dev', 'test', 'prod'] as const
 
 /** Favicon file name. `local` is the ARD blue icon for a process without a known `STAGE`. */
