@@ -26,7 +26,7 @@ configMapGenerator:
 images:
   - name: eventhub-connect
     newName: registry.registry.svc:5000/eventhub-connect
-    newTag: 2026-12-03-17-11-49--v3.0.0-beta.3
+    newTag: 2026-12-03-17-52-18--v3.0.0-beta.3
 
 labels:
   - pairs:
