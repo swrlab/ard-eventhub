@@ -96,6 +96,7 @@ k8s-apply host part='':
 	part={{ quote(part) }}
 	kubectl --kubeconfig "$kubeconfig" apply \
 		-k {{ quote(K8S / 'clusters') }}/"$host" {{ if part == '' { '' } else { '-l app.kubernetes.io/instance=' + quote(part) } }}
+alias k8s := k8s-apply
 
 # forward the VictoriaLogs MCP of one host, or every host when empty, to the local ports in .cursor/mcp.json
 [group('K3S')]
