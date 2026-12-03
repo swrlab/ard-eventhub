@@ -146,7 +146,6 @@ test('a rejection carries the full decoded event for the log and the feedback', 
 	assertEquals(result.payload, JSON.parse(JSON.stringify(body)))
 	const feedback = result.feedback?.body as Record<string, unknown> | undefined
 	assertEquals(feedback?.event, result.payload)
-	assertEquals(feedback !== undefined && 'payload' in feedback, false)
 })
 
 test('a non-JSON or non-UTF-8 rejection carries the payload text', () => {

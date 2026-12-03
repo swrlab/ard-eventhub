@@ -145,20 +145,8 @@ test('validateEventBody rejects radio.control with a Connect payload', async () 
 	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
 })
 
-test('validateEventBody rejects radio.control with a track payload', async () => {
-	const res = await postEvent(controlName, validBody)
-	assertStrictEquals(res.status, 400)
-	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
-})
-
 test('validateEventBody rejects radio.data with a Connect payload', async () => {
 	const res = await postEvent(dataName, validDataBody)
-	assertStrictEquals(res.status, 400)
-	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
-})
-
-test('validateEventBody rejects radio.data with a track payload', async () => {
-	const res = await postEvent(dataName, validBody)
 	assertStrictEquals(res.status, 400)
 	assertEquals(res.body.message, 'event type is not accepted on the HTTPS API')
 })

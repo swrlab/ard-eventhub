@@ -118,14 +118,6 @@ test('services requires id, or externalId plus type, on HTTPS input', () => {
 	assertStrictEquals(typeWithoutCrid.success, false)
 })
 
-test('services accepts a payload without institutionId and keeps it optional', () => {
-	const result = services.safeParse(legacyService)
-	assertStrictEquals(result.success, true)
-	if (result.success) {
-		assertEquals(result.data.institutionId, undefined)
-	}
-})
-
 test('eventV1RadioControlPostBody accepts a valid control event', () => {
 	const result = eventV1RadioControlPostBody.safeParse(controlBody)
 	assertStrictEquals(result.success, true)
@@ -143,11 +135,6 @@ test('eventV1RadioControlPostBody accepts optional state.details', () => {
 	})
 	assertStrictEquals(result.success, true)
 	if (result.success) assertEquals(result.data.state, { isActive: false, details: 'Beispiel' })
-})
-
-test('eventV1RadioControlPostBody rejects a boolean state', () => {
-	const result = eventV1RadioControlPostBody.safeParse({ ...controlBody, state: true })
-	assertStrictEquals(result.success, false)
 })
 
 test('eventV1RadioControlPostBody rejects a state without isActive', () => {

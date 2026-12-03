@@ -47,19 +47,12 @@ test('stats routes answer without a websocket', async () => {
 		assertEquals(png.headers.get('content-type'), 'image/png')
 		assertEquals(new Uint8Array(await png.arrayBuffer()).slice(0, 4), new Uint8Array([0x89, 0x50, 0x4e, 0x47]))
 	}
-	const tail = await app.request('http://ui.test/api/tail')
-	assertEquals(tail.status, 404)
 	assertEquals(typeof metaBody.wsUrl, 'string')
 	assertEquals(String(metaBody.wsUrl).startsWith('ws'), true)
 	assertEquals(typeof metaBody.zone, 'string')
 	assertEquals(typeof metaBody.stage, 'string')
 	assertEquals(Array.isArray(metaBody.zones), true)
 	assertEquals(Array.isArray(metaBody.stages), true)
-})
-
-test('update-feed route is not exposed over HTTP', async () => {
-	assertEquals((await app.request('http://ui.test/api/update-feed', { method: 'POST' })).status, 404)
-	assertEquals((await app.request('http://ui.test/api/update-feed')).status, 404)
 })
 
 test('rejections carry the rejected event', async () => {

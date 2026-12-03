@@ -169,6 +169,14 @@ onUnmounted(() => {
 					>
 						docs
 					</a>
+					<a
+						class="font-mono text-sm text-muted hover:text-link"
+						href="https://confluence.ard.de/x/jSTnKg"
+						target="_blank"
+						rel="noreferrer noopener"
+					>
+						confluence
+					</a>
 				</div>
 				<nav class="-mb-px flex flex-wrap self-stretch font-mono text-sm" aria-label="Boards">
 					<RouterLink
