@@ -61,6 +61,7 @@ build-docker:
 		crane push {{ CRANE_TLS }} "$tmp" "$ref"
 		echo "pushed ${ref}"
 	done <<< "$targets"
+alias docker-build := build-docker
 
 # build linux/arm64 and linux/amd64 with the Apple container CLI, then push to every host's registry
 [group('DOCKER')]
@@ -97,3 +98,4 @@ build-container:
 		crane push {{ CRANE_TLS }} "$tmp" "$ref"
 		echo "pushed ${ref}"
 	done <<< "$targets"
+alias container-build := build-container
