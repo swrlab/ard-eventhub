@@ -472,7 +472,7 @@ Users live in the `authorization` block of the NATS config, which is **hot-reloa
 revoking a user is a config change plus `nats-server --signal reload`, with no restart and no
 dropped connections for anyone else.
 
-```conf
+```text
 authorization {
   users: [
     # publisher, common case: one organization, per issuance. publish-only into its own inbox.
