@@ -20,6 +20,7 @@ CONNECT_TEST := K8S / 'environments/test/connect.yaml'
 CONNECT_PROD := K8S / 'environments/prod/connect.yaml'
 BESZEL_HUB := K8S / 'services/beszel/hub/secret.yaml'
 BESZEL_TLS := K8S / 'services/beszel/hub/tls.yaml'
+K8S_NATS_USERS := K8S / 'services/nats/users/nats-users.conf'
 ARD_CA := K8S / 'components/ard-ca'
 
 # decrypt sops files into gitignored files kustomize reads
@@ -38,6 +39,7 @@ _k8s-decrypt:
 	just --yes decrypt-key {{ K8S / 'environments/prod/connect.sops.yaml' }}
 	just --yes decrypt-key {{ K8S / 'services/beszel/hub/secret.sops.yaml' }}
 	just --yes decrypt-key {{ K8S / 'services/beszel/hub/tls.sops.yaml' }}
+	just --yes decrypt-key {{ K8S / 'services/nats/users/nats-users.sops.conf' }}
 	sops exec-env --same-process .env.k3s.sops.yaml "just _ard-ca '{{ ARD_CA }}'"
 
 # delete the plaintext kustomize inputs after rendering or applying
@@ -47,6 +49,7 @@ _k8s-clean:
 	rm -f {{ quote(TLS_DEV) }} {{ quote(TLS_TEST) }} {{ quote(TLS_PROD) }}
 	rm -f {{ quote(CONNECT_DEV) }} {{ quote(CONNECT_TEST) }} {{ quote(CONNECT_PROD) }}
 	rm -f {{ quote(BESZEL_HUB) }} {{ quote(BESZEL_TLS) }}
+	rm -f {{ quote(K8S_NATS_USERS) }}
 	rm -f {{ quote(ARD_CA / 'root.pem') }} {{ quote(ARD_CA / 'chain.pem') }}
 
 # render every machine bundle (no cluster required)

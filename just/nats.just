@@ -1,7 +1,7 @@
 NATS_IMAGE := 'nats:2.14.6'
 NATS_NAME := 'eventhub-nats'
 NATS_CONF := source_directory() / '../infra/nats/nats-dev.conf'
-NATS_USERS := source_directory() / '../infra/kubernetes/services/nats/users/nats-users.conf'
+NATS_USERS := source_directory() / '../infra/nats/nats-users.conf'
 NATS_STORE := source_directory() / '../.local/nats'
 NATS_RUNTIME_CONF := NATS_STORE / 'nats.conf'
 NATS_RUNTIME_USERS := NATS_STORE / 'nats-users.conf'
