@@ -3,6 +3,7 @@ import type { Rejection, RejectionsReport } from '#types'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { formatClock } from '../format'
+import { errorKind, errorPath } from '../rejection-errors'
 import { tailRoute } from '../tail-state'
 import { usePoll } from '../use-poll'
 
@@ -112,20 +113,33 @@ const clearFilter = (): void => {
 								<p class="whitespace-nowrap">{{ row.eventType ?? '—' }}</p>
 								<p v-if="row.title" class="font-sans text-sm">{{ row.title }}</p>
 								<p v-if="row.artist" class="font-sans text-xs text-muted">{{ row.artist }}</p>
-							</td>
-							<td class="max-w-xl break-all">
-								<p v-if="!row.errors.length">—</p>
-								<p v-for="item in row.errors" :key="`${item.path}|${item.message}`">
-									<span class="text-warning">{{ item.path }}</span> {{ item.message }}
-									<span class="text-muted/60">{{ item.errorCode }}</span>
+								<p v-if="row.playlistItemId" class="mt-1 text-xs break-all text-muted/70" title="playlistItemId">
+									{{ row.playlistItemId }}
 								</p>
-								<p v-if="row.playlistItemId" class="text-muted/70">{{ row.playlistItemId }}</p>
-								<p v-if="row.subject" class="text-muted/70">{{ row.subject }}</p>
-								<details v-if="row.event !== null" class="mt-2">
-									<summary class="cursor-pointer text-link">event json</summary>
-									<pre class="mt-2 overflow-x-auto font-mono text-xs leading-5 break-normal whitespace-pre text-text">{{
-										pretty(row.event)
-									}}</pre>
+							</td>
+							<td class="max-w-xl">
+								<p v-if="!row.errors.length" class="text-muted">—</p>
+								<ul v-else class="space-y-1.5">
+									<li v-for="item in row.errors" :key="`${item.path}|${item.message}`">
+										<p class="flex flex-wrap items-baseline gap-x-2">
+											<span class="break-all text-warning" :title="item.path">{{ errorPath(item.path) }}</span>
+											<span
+												class="border border-border px-1 text-[0.7rem] leading-4 text-muted"
+												:title="item.errorCode"
+											>
+												{{ errorKind(item.errorCode) }}
+											</span>
+										</p>
+										<p class="font-sans text-sm break-words text-text">{{ item.message }}</p>
+									</li>
+								</ul>
+								<details v-if="row.event !== null || row.subject" class="mt-2">
+									<summary class="cursor-pointer text-xs text-link">event json</summary>
+									<p v-if="row.subject" class="mt-2 text-xs break-all text-muted/70">{{ row.subject }}</p>
+									<pre
+										v-if="row.event !== null"
+										class="mt-2 overflow-x-auto font-mono text-xs leading-5 break-normal whitespace-pre text-text"
+										>{{ pretty(row.event) }}</pre>
 								</details>
 							</td>
 						</tr>
