@@ -82,7 +82,7 @@ const controlActive = (control: OnAirControl): boolean =>
 			<table class="board">
 				<thead>
 					<tr>
-						<th class="w-6"><span class="sr-only">status</span></th>
+						<th class="w-8"><span class="sr-only">status</span></th>
 						<th>station</th>
 						<th>last event</th>
 						<th>now playing</th>
@@ -98,7 +98,7 @@ const controlActive = (control: OnAirControl): boolean =>
 					>
 						<td>
 							<span
-								class="status-dot mt-1.5 block h-2 w-2"
+								class="status-dot mt-1.5 ml-2.5 block h-2 w-2"
 								:class="DOT[statusOf(station)]"
 								:title="statusOf(station)"
 							></span>
