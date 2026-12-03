@@ -1,6 +1,11 @@
 # Manage the zot registry on each host.
 # The registry is https://eventhub-connect-<zone>-dev.swr.ard:5000, TLS by Traefik with the dev
 # certificate. Credentials come from .env.k3s.sops.yaml (REGISTRY_USER, REGISTRY_PASSWORD).
+# Nothing is stored on the workstation: a recipe points crane at REGISTRY_AUTH, and the
+# credential helper there decrypts the pair in memory for each call.
+
+# Docker config directory with config.json and the docker-credential-eventhub helper
+REGISTRY_AUTH := justfile_directory() / 'just/registry'
 
 # crane skips TLS verification only when asked, for a registry that still serves a placeholder
 # certificate (REGISTRY_INSECURE=1 just registry-sync bad)
@@ -12,35 +17,6 @@ _registry-host host:
 	set -euo pipefail
 	printf '%s-dev.swr.ard:5000\n' "$(just --quiet _nix-alias-to-friendly-name {{ quote(host) }})"
 
-# write zot credentials for every host into the local Docker config and the container keychain
-[group('K3S')]
-registry-local-setup:
-	sops exec-env --same-process .env.k3s.sops.yaml "just _registry-local-setup"
-
-# log crane (and the Apple container CLI, if present) in to each host's zot registry using the decrypted env vars
-_registry-local-setup:
-	#!/usr/bin/env bash
-	set -euo pipefail
-	if [[ -z "${REGISTRY_USER:-}" || -z "${REGISTRY_PASSWORD:-}" ]]; then
-		echo "REGISTRY_USER and REGISTRY_PASSWORD must be set in .env.k3s.sops.yaml" >&2
-		exit 1
-	fi
-	if ! command -v crane >/dev/null; then
-		echo "crane is not on PATH; run mise install" >&2
-		exit 1
-	fi
-
-	while read -r host; do
-		[[ -z "$host" ]] && continue
-		registry=$(just --quiet _registry-host "$host")
-		printf '%s' "$REGISTRY_PASSWORD" | crane auth login "$registry" \
-			--username "$REGISTRY_USER" --password-stdin
-		if command -v container >/dev/null; then
-			printf '%s' "$REGISTRY_PASSWORD" | container registry login "$registry" \
-				--username "$REGISTRY_USER" --password-stdin
-		fi
-	done < <(just --quiet _nix-list-friendly-names)
-
 # copy each pinned image to one host, skipping a tag whose digest already matches
 [group('K3S')]
 registry-sync host:
@@ -50,6 +26,8 @@ registry-sync host:
 		echo "crane is not on PATH; run mise install" >&2
 		exit 1
 	fi
+	export DOCKER_CONFIG={{ quote(REGISTRY_AUTH) }}
+	export PATH={{ quote(REGISTRY_AUTH) }}:"$PATH"
 	registry=$(just --quiet _registry-host {{ quote(host) }})
 	echo "syncing to ${registry}"
 
