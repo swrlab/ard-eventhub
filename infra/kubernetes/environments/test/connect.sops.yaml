@@ -6,7 +6,7 @@ metadata:
 type: ENC[AES256_GCM,data:12Gd0t2N,iv:/SzB3pC5+bgbl1yIGPoN8caTUYac61DcE0dq1FvllGs=,tag:6eZdZxAR0P7CrFiTJn1Wiw==,type:str]
 stringData:
     NATS_USER: ENC[AES256_GCM,data:3wH6IVbOd76ASQpAqE+NRFfpgx8=,iv:vmEoLKiDkiwebi9MfZQ1Uqy8SFznsVnjGm2qSxI9n40=,tag:pgIe39kBXfELTyNN1X9/kg==,type:str]
-    NATS_PASSWORD: ENC[AES256_GCM,data:8ygTFoA=,iv:c84uGmCBnIgNW3xF++HAqYGsbNlB0x55GyNLW64iaik=,tag:EU+W6zRWpkmju4GxVnGmLQ==,type:str]
+    NATS_PASSWORD: ENC[AES256_GCM,data:HC9DQVmz4o3lhgwXKBB2cHNHDAyu+moZQn7ITQBsR4jfyDZTa8ZzunHpGVRq5MeDDBM0WQ==,iv:bUU862I/P8jCd2SFdS3cBe8wsNzNSvDtfc5TcQHjuGE=,tag://nYJZ19SKGMktgPDmXo7A==,type:str]
     ARD_FEED_URL: ENC[AES256_GCM,data:L4fbn24/qadnfHFA48XIq4lXEzdi5zu0KbcYouTWbrEkxkinWmKEtTsrztNgd3VrJeob6xRoXC/BapwlGh1Aom4=,iv:NgGvbUkhmSaqBjs3rWby8lf1fgFBh4v2JolDbVT08jo=,tag:piqDkK5Y324UE90M7O5anQ==,type:str]
 sops:
     age:
@@ -29,8 +29,8 @@ sops:
             ZJGA9Q==
             -----END AGE ENCRYPTED FILE-----
           recipient: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXWHAzftM4tVlwJQPJ4sNQLVArVkgMXBPMRfHu+/11D
-    lastmodified: "2026-11-12T14:57:26Z"
-    mac: ENC[AES256_GCM,data:MMNPwr6Hqlqe65+267hi84txIB9XRCitKjUP3+RkFdBuWK86p+C27nJ45u4ksxGT+OsPwQfc6ZjDhyU6RnV7dHEX0nM34AVbz8GQFdbgpfClHzNIH+oekGmbaCqNtHikT58ax3VAp/uiQD/L37DMdbaPnBidPKkqye0x35Uz4yg=,iv:7cUWr+tXHUaBqzC7+aKHEbQ4kuVIoMP8SA0h46vqFdg=,tag:aBtqSUYnIS8uRx0RpDS4hg==,type:str]
+    lastmodified: "2026-12-03T16:36:41Z"
+    mac: ENC[AES256_GCM,data:7NjwtMl3PrXisRhdV80QlbKeTKHSLKHkalLA8tse2dvAKYLTeYDE64FcycgQTipw4kr6vvkX6IG52tddrar99n3cRNgHL1GtfyqdKABYmta+KLYPwMk1Ndfg0O9ZHyFloaRKuecPXCnw50ttttEElXOO2QSuWK5heAGqBsTMzFw=,iv:Tc7cQYVQTAtlKlW8rbu0/WoyD42laAgzU8Nd71zfHCU=,tag:squNNcDEYQ+aPgyx91t2YA==,type:str]
     pgp:
         - created_at: "2026-11-12T14:57:26Z"
           enc: |-
