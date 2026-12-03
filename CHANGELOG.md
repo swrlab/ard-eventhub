@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING:** feat!: `radio.control` `state` is an object `{ isActive, details? }`; top-level `details` moves into `state`
 - **BREAKING:** feat!: drop RT+ (`rtdlplus`) from `radio.data`; `data[].type` is `radiotext` or `dynlabel`
 - docs: `radio.data` is optional, for publishers who need radiotext or dynamic label
 - feat: `radio.control` `name` is `TA` or `REGIO`; optional `details` string

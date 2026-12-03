@@ -36,7 +36,7 @@ test('on-air rows sort quietest first and keep the latest control and radiotext'
 		{
 			subject: `radio.${quiet}.control`,
 			at: '2026-10-08T09:01:00.000Z',
-			payload: { name: 'TA', state: true, validUntil: '2026-10-08T09:02:00.000Z' },
+			payload: { name: 'TA', state: { isActive: true }, validUntil: '2026-10-08T09:02:00.000Z' },
 		},
 		{
 			subject: `radio.${quiet}.data`,

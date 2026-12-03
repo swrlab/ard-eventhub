@@ -262,7 +262,7 @@ test('a radio.control event is not subject to the 15-minute staleness check (HTT
 		event: 'de.ard.eventhub.v1.radio.control',
 		start: '2026-10-08T13:00:00+02:00',
 		name: 'TA',
-		state: true,
+		state: { isActive: true },
 		services: [{ id: LIVESTREAM, publisherId: PUBLISHER, institutionId: SUBJECT_INSTITUTION }],
 		creator: 'example@swr.de',
 	}

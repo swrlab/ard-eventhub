@@ -444,10 +444,15 @@ export const eventV1RadioControlPostBody = z
 			description: 'Control element identifier.',
 			examples: ['TA'],
 		}),
-		details: z.string().optional().meta({
-			description: 'Optional free-text detail for this control element.',
-		}),
-		state: z.boolean().meta({ description: 'New control state', examples: [true] }),
+		state: z
+			.object({
+				isActive: z.boolean().meta({ description: 'Whether the control element is on', examples: [true] }),
+				details: z.string().optional().meta({
+					description: 'Optional free-text detail for this control element.',
+				}),
+			})
+			.strict()
+			.meta({ description: 'New control state' }),
 		services: z.array(servicesUrn).meta({
 			description: 'URN-only service identifiers (Connect / MQTT)',
 		}),

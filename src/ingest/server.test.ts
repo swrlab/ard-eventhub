@@ -529,7 +529,7 @@ test('POST Connect event names are rejected on HTTPS', async (t) => {
 				event: connectControlName,
 				start: DateTime.now().toISO(),
 				name: 'TA',
-				state: true,
+				state: { isActive: true },
 				services: [
 					{
 						id: 'urn:ard:permanent-livestream:49267f7d67be180d',

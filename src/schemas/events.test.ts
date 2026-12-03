@@ -28,7 +28,7 @@ const controlBody = {
 	event: 'de.ard.eventhub.v1.radio.control' as const,
 	start: '2026-05-27T16:03:00+01:00',
 	name: 'TA',
-	state: true,
+	state: { isActive: true },
 	services: [urnService],
 	creator: 'example@swr.de',
 	created: '2026-05-27T15:03:01.000Z',
@@ -136,10 +136,28 @@ test('eventV1RadioControlPostBody accepts REGIO', () => {
 	assertStrictEquals(result.success, true)
 })
 
-test('eventV1RadioControlPostBody accepts optional details', () => {
-	const result = eventV1RadioControlPostBody.safeParse({ ...controlBody, details: 'Beispiel' })
+test('eventV1RadioControlPostBody accepts optional state.details', () => {
+	const result = eventV1RadioControlPostBody.safeParse({
+		...controlBody,
+		state: { isActive: false, details: 'Beispiel' },
+	})
 	assertStrictEquals(result.success, true)
-	if (result.success) assertEquals(result.data.details, 'Beispiel')
+	if (result.success) assertEquals(result.data.state, { isActive: false, details: 'Beispiel' })
+})
+
+test('eventV1RadioControlPostBody rejects a boolean state', () => {
+	const result = eventV1RadioControlPostBody.safeParse({ ...controlBody, state: true })
+	assertStrictEquals(result.success, false)
+})
+
+test('eventV1RadioControlPostBody rejects a state without isActive', () => {
+	const result = eventV1RadioControlPostBody.safeParse({ ...controlBody, state: { details: 'Beispiel' } })
+	assertStrictEquals(result.success, false)
+})
+
+test('eventV1RadioControlPostBody rejects top-level details', () => {
+	const result = eventV1RadioControlPostBody.safeParse({ ...controlBody, details: 'Beispiel' })
+	assertStrictEquals(result.success, false)
 })
 
 test('eventV1RadioControlPostBody rejects a name outside TA and REGIO', () => {
@@ -149,8 +167,8 @@ test('eventV1RadioControlPostBody rejects a name outside TA and REGIO', () => {
 	}
 })
 
-test('eventV1RadioControlPostBody rejects a non-string details', () => {
-	const result = eventV1RadioControlPostBody.safeParse({ ...controlBody, details: 1 })
+test('eventV1RadioControlPostBody rejects a non-string state.details', () => {
+	const result = eventV1RadioControlPostBody.safeParse({ ...controlBody, state: { isActive: true, details: 1 } })
 	assertStrictEquals(result.success, false)
 })
 

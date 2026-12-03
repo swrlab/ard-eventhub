@@ -99,7 +99,7 @@ const validControlBody = {
 	event: controlName,
 	start: '2026-05-27T16:03:00+01:00',
 	name: 'TA',
-	state: true,
+	state: { isActive: true },
 	services: [
 		{
 			id: 'urn:ard:permanent-livestream:49267f7d67be180d',

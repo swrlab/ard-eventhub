@@ -1190,14 +1190,22 @@
 						"type": "string",
 						"enum": ["TA", "REGIO"]
 					},
-					"details": {
-						"description": "Optional free-text detail for this control element.",
-						"type": "string"
-					},
 					"state": {
-						"type": "boolean",
-						"description": "New control state",
-						"examples": [true]
+						"type": "object",
+						"properties": {
+							"isActive": {
+								"type": "boolean",
+								"description": "Whether the control element is on",
+								"examples": [true]
+							},
+							"details": {
+								"description": "Optional free-text detail for this control element.",
+								"type": "string"
+							}
+						},
+						"required": ["isActive"],
+						"additionalProperties": false,
+						"description": "New control state"
 					},
 					"services": {
 						"type": "array",

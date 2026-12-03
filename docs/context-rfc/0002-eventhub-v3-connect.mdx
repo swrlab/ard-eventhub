@@ -751,12 +751,12 @@ version — if any of these fail:
 
 ### 9.1 Per event class
 
-- **`radio.control` — durable.** A dropped `{"name": "TA", "state": false}` leaves the
+- **`radio.control` — durable.** A dropped `{"name": "TA", "state": {"isActive": false}}` leaves the
   traffic-announcement bit stuck on, which is a broadcast fault. Three nodes with JetStream give
   at-least-once delivery: QoS 1 with a persistent session survives a subscriber reconnect, and RAFT
   quorum survives a node loss. **`validUntil` is a backstop, not the mechanism** — receivers drop the
-  state when the TTL passes, so a lost off-event self-corrects, but the explicit `state: false` event
-  remains the primary path. No cyclic re-assertion.
+  state when the TTL passes, so a lost off-event self-corrects, but the explicit `isActive: false`
+  event remains the primary path. No cyclic re-assertion.
 - **`radio.data` — cyclic from the source.** The `cycle` field carries the source's own repeat
   interval, so a missed message self-heals within one cycle without any broker-side guarantee. This
   is how RT/DL+ already behaves.
@@ -1227,8 +1227,7 @@ Control bits — `TA` and `REGIO`.
 	"start": "2026-05-27T16:03:00+01:00",
 	"validUntil": "2026-05-27T16:18:00+01:00",
 	"name": "TA",
-	"details": "Beispiel",
-	"state": true,
+	"state": { "isActive": true, "details": "Beispiel" },
 	"services": [
 		{
 			"publisherId": "urn:ard:publisher:75dbb3dace15f610",
@@ -1239,17 +1238,19 @@ Control bits — `TA` and `REGIO`.
 }
 ```
 
-| Field        | Type    | Required | Notes                                                                                         |
-| ------------ | ------- | -------- | --------------------------------------------------------------------------------------------- |
-| `event`      | string  | –        | must match the target event type if set                                                       |
-| `start`      | ISO8601 | ✓        | when the source changed the state.                                                            |
-| `validUntil` | ISO8601 | –        | backstop TTL. receivers drop the state when it passes. omit for states with no natural expiry |
-| `name`       | enum    | ✓        | `TA` or `REGIO`                                                                               |
-| `details`    | string  | –        | optional free-text detail for this control element                                            |
-| `state`      | boolean | ✓        | new state                                                                                     |
-| `services`   | array   | ✓        | as in track events, pre-encoded ARD URNs only ([§12.4](#124-identifiers))                     |
+| Field            | Type    | Required | Notes                                                                                         |
+| ---------------- | ------- | -------- | --------------------------------------------------------------------------------------------- |
+| `event`          | string  | –        | must match the target event type if set                                                       |
+| `start`          | ISO8601 | ✓        | when the source changed the state.                                                            |
+| `validUntil`     | ISO8601 | –        | backstop TTL. receivers drop the state when it passes. omit for states with no natural expiry |
+| `name`           | enum    | ✓        | `TA` or `REGIO`                                                                               |
+| `state`          | object  | ✓        | new state                                                                                     |
+| `state.isActive` | boolean | ✓        | whether the control element is on                                                             |
+| `state.details`  | string  | –        | optional free-text detail for this control element                                            |
+| `services`       | array   | ✓        | as in track events, pre-encoded ARD URNs only ([§12.4](#124-identifiers))                     |
 
-`name` is `TA` or `REGIO`. Anything else is rejected. `details` is an optional string.
+`name` is `TA` or `REGIO`. Anything else is rejected. `state` is an object: `isActive` is required,
+`details` is an optional string.
 
 ### 13.2 `de.ard.eventhub.v1.radio.data`
 
@@ -1649,7 +1650,7 @@ What the design does is described in place: three nodes with quorum at 2 of 3
 ### 17.1 Fail-safe by construction
 
 The `validUntil` TTL plays two roles. In **normal operation** it is a backstop, with the explicit
-`state: false` event as the primary path ([§9.1](#91-per-event-class)). In a **total outage** it is
+`isActive: false` event as the primary path ([§9.1](#91-per-event-class)). In a **total outage** it is
 the only thing still working.
 
 If the cluster stops delivering, control events stop arriving, TTLs expire, and receivers **drop**
