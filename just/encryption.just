@@ -18,13 +18,8 @@ update-keys:
 	#!/usr/bin/env bash
 	set -euo pipefail
 	while IFS= read -r file; do
-		sops updatekeys -y "$file"
+		sops updatekeys --yes "$file"
 	done < <(just _sops-files)
-
-# add/ remove a single key (if .sops.yaml setup was changed)
-[group('ENCRYPTION')]
-update-key file:
-	sops updatekeys -y {{ file }}
 
 # rotate keys (refreshed internal encryption keys)
 [group('ENCRYPTION')]
@@ -34,16 +29,6 @@ rotate-keys:
 	while IFS= read -r file; do
 		sops rotate --in-place "$file"
 	done < <(just _sops-files)
-
-# rotate a single key (refreshed internal encryption key)
-[group('ENCRYPTION')]
-rotate-key file:
-	sops rotate --in-place {{ file }}
-
-# list PGP keys and their fingerprints
-[group('ENCRYPTION')]
-list-pgp:
-	gpg --list-keys
 
 # make changes to a secret file
 [group('ENCRYPTION')]
