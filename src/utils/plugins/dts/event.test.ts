@@ -78,8 +78,14 @@ test('dts does not post when the event has no core ids', async () => {
 
 		assertEquals(fetchStub.called, false)
 		assertEquals(warning.callCount, 2)
-		assertStringIncludes(String(warning.firstCall.args[0]?.message), 'dts skipping event no core ids')
-		assertStringIncludes(String(warning.secondCall.args[0]?.message), 'dts skipping event no core ids')
+		assertStringIncludes(
+			String((warning.firstCall.args[0] as { message?: string } | undefined)?.message),
+			'dts skipping event no core ids'
+		)
+		assertStringIncludes(
+			String((warning.secondCall.args[0] as { message?: string } | undefined)?.message),
+			'dts skipping event no core ids'
+		)
 	} finally {
 		sandbox.restore()
 	}

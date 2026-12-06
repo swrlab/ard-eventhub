@@ -41,7 +41,7 @@ export const pubsubFanout = {
  * @param user - Authenticated user
  * @returns Updated services list
  */
-export const publishEventToServices = async (
+const publishEventToServices = async (
 	message: EventhubV1RadioPostBody,
 	attributes: { event: string },
 	user: AuthUser
@@ -80,7 +80,7 @@ export const publishEventToServices = async (
  * @param params - Event name, message, body, attributes, and non-blocked services
  * @returns Common-topic plugin result, or `undefined` when skipped
  */
-export const publishEventToCommonTopic = async (params: {
+const publishEventToCommonTopic = async (params: {
 	eventName: string
 	message: EventhubV1RadioPostBody
 	body: Record<string, unknown>

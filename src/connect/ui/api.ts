@@ -1,6 +1,7 @@
 import type { ClusterReport, ConnectionsReport, LiveConnection, MetaReport } from '#types'
 import { readFileSync } from 'node:fs'
 import { Hono } from 'hono'
+import packageJson from '../../../package.json' with { type: 'json' }
 import { knownLivestreams } from '../../utils/feed/known-livestreams.ts'
 import { natsUrl, natsUser } from '../env.ts'
 import { currentFeed, currentFeedReport } from '../feed/current-feed.ts'
@@ -45,6 +46,7 @@ const meta = (): MetaReport => ({
 	stage,
 	zones: switcherNames(availableZones, zone),
 	stages: switcherNames(availableStages, stage),
+	version: packageJson.version,
 })
 
 /**
