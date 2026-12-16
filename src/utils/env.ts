@@ -129,15 +129,3 @@ export function getEnvNumber(key: string, defaultValue?: number, required = fals
 export function getEnvBoolean(key: string, defaultValue?: boolean, required = false): boolean | undefined {
 	return getEnv<boolean>(key, { defaultValue, required, type: 'boolean' })
 }
-
-/**
- * Get a JSON environment variable
- *
- * @param key - The name of the environment variable
- * @param defaultValue - Default value if the environment variable is not set
- * @param required - Whether the environment variable is required
- * @returns The parsed JSON value of the environment variable
- */
-export function getEnvJson<T>(key: string, defaultValue?: T, required = false): T {
-	return getEnv<T>(key, { defaultValue, required, type: 'json' })
-}

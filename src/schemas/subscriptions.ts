@@ -95,7 +95,7 @@ export const subscriptionDeleted = z
 /**
  * Subscription record stored in Datastore.
  */
-export const subscriptionDatastore = z
+const subscriptionDatastore = z
 	.object({
 		id: z.union([z.string(), z.number()]).optional(),
 		name: z.string(),
@@ -113,7 +113,7 @@ export const subscriptionDatastore = z
 /**
  * Limited subscription view returned by the API runtime (defensive / partial fields).
  */
-export const subscriptionLimited = z
+const subscriptionLimited = z
 	.object({
 		type: z.string(),
 		method: z.string(),
@@ -132,7 +132,7 @@ export const subscriptionLimited = z
 /**
  * Limited subscription plus Pub/Sub labels (used for delete / ownership checks).
  */
-export const subscriptionWithLabels = subscriptionLimited
+const subscriptionWithLabels = subscriptionLimited
 	.extend({
 		labels: z
 			.object({
@@ -148,7 +148,7 @@ export const subscriptionWithLabels = subscriptionLimited
 /**
  * Topic record stored in Datastore when a new service topic is created.
  */
-export const topicDatastore = z
+const topicDatastore = z
 	.object({
 		created: z.string(),
 		creator: z.string(),

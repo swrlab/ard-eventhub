@@ -225,6 +225,7 @@ onUnmounted(() => {
 				<span>http poll 8s</span>
 				<span> · tail {{ tailPhase }}</span>
 				<span v-if="meta"> · {{ meta.user }}</span>
+				<span v-if="meta"> · v{{ meta.version }}</span>
 			</p>
 			<p
 				class="flex min-w-0 items-center gap-2 tabular-nums"

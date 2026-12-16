@@ -132,7 +132,7 @@ test('on-air without a publisher or institution is an error', async () => {
 
 test('connect serves the tools at /mcp', async () => {
 	const transport = new StreamableHTTPClientTransport(new URL('http://ui.test/mcp'), {
-		fetch: (url, init) => app.request(url, init),
+		fetch: async (url, init) => app.request(url, init),
 	})
 	const client = new Client(
 		{ name: 'eventhub-mcp-test', version: '0.0.0' },

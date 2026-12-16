@@ -5,7 +5,7 @@ import { parseUserinfoUrl } from '../url-auth.ts'
 const CONNECT_TIMEOUT_MS = 5_000
 
 /** Options for a NATS-native connection. */
-export type NatsAccessOptions = {
+type NatsAccessOptions = {
 	servers: string
 	user?: string
 	password?: string

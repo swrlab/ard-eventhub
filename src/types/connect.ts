@@ -73,6 +73,8 @@ export type MetaReport = {
 	zones: string[]
 	/** Header stage options. Empty hides the dropdown. */
 	stages: string[]
+	/** Package version of this connect process. */
+	version: string
 }
 
 export type ClusterNode = {

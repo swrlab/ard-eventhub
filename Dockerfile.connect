@@ -1,5 +1,5 @@
 # Connect image. Stage 1 builds the operator UI into static/dist; stage 2 installs only production dependencies.
-FROM oven/bun:1-alpine AS ui
+FROM oven/bun:1.4.5-alpine AS ui
 
 WORKDIR /web/app
 
@@ -12,7 +12,7 @@ COPY vite.config.ts tsconfig.json ./
 COPY src ./src
 RUN bun x vite build
 
-FROM oven/bun:1-alpine
+FROM oven/bun:1.4.5-alpine
 
 WORKDIR /web/app
 

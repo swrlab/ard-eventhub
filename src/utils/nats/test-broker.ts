@@ -15,7 +15,7 @@ export const BROKER_PASSWORD = process.env.NATS_PASSWORD?.trim() || ''
 const NATS_USER = process.env.NATS_USER?.trim() || ''
 
 export const MQTT_URL = process.env.NATS_MQTT_URL?.trim() || mqttUrlForNats(NATS_SERVERS)
-export const REQUIRE_NATS = process.env.NATS_REQUIRE === 'true'
+const REQUIRE_NATS = process.env.NATS_REQUIRE === 'true'
 const MQTT_V311 = 4
 
 /**
