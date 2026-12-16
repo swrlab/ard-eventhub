@@ -5,6 +5,13 @@ data_dir: /vector-data-dir
 api:
   enabled: false
 
+# Secret vector-logpush, one file per key. Vector substitutes SECRET[logpush.<key>] at load.
+secret:
+  logpush:
+    type: directory
+    path: /etc/vector-secrets/logpush
+    remove_trailing_whitespace: true
+
 sources:
   kubernetes_logs:
     type: kubernetes_logs
@@ -37,6 +44,45 @@ transforms:
         }
       }
 
+  # Same mapping as the swr-radiohub log push: raw kubernetes object kept, JSON lines merged on top,
+  # event time in dt. Reads the source directly, not the flattened VictoriaLogs fields.
+  logpush_fields:
+    type: remap
+    inputs:
+      - kubernetes_logs
+    source: |
+      .dt = del(.timestamp)
+      .kubernetes.stream = del(.stream)
+      .platform = "Kubernetes"
+
+      if is_string(.message) {
+        parsed, err = parse_json(.message)
+        if err == null && is_object(parsed) {
+          k8s = .kubernetes
+          dt = .dt
+          . = merge!(., parsed)
+          .kubernetes = k8s
+          if !exists(.dt) {
+            .dt = dt
+          }
+        }
+      }
+
+      # @frytg/logger writes the code location to source; the log target shows it as function.
+      if !is_null(.source) {
+        .function = .source
+      }
+
+      if is_string(.kubernetes.container_name) && .kubernetes.container_name != "" {
+        .service = .kubernetes.container_name
+      }
+
+      del(.file)
+      del(.kubernetes.pod_ip)
+      del(.kubernetes.pod_ips)
+      del(.kubernetes.namespace_annotations)
+      del(.kubernetes.namespace_labels)
+
 sinks:
   # https://docs.victoriametrics.com/victorialogs/data-ingestion/vector/
   victoria_logs:
@@ -56,3 +102,21 @@ sinks:
       when_full: block
     healthcheck:
       enabled: false
+
+  # External log push, host and token from Secret vector-logpush.
+  logpush:
+    type: http
+    method: post
+    inputs:
+      - logpush_fields
+    uri: 'https://SECRET[logpush.host]/'
+    compression: gzip
+    encoding:
+      codec: json
+    auth:
+      strategy: bearer
+      token: 'SECRET[logpush.token]'
+    # Drops lines when the target is down, so it never stalls the VictoriaLogs sink on the same input.
+    buffer:
+      type: memory
+      when_full: drop_newest

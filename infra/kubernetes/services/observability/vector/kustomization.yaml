@@ -1,10 +1,11 @@
-# Vector DaemonSet: pod logs on this machine to the local VictoriaLogs.
+# Vector DaemonSet: pod logs on this machine to the local VictoriaLogs and to the external log push.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
   - rbac.yaml
   - daemonset.yaml
+  - secret.yaml
 
 configMapGenerator:
   - name: vector-config

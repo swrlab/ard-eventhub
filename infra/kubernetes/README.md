@@ -59,6 +59,7 @@ Secrets live as `*.sops.*` files next to the manifests. The `k8s-*` recipes decr
 - NATS route password: one per stage. A rotation splits the stage until NATS restarts on all three machines.
 - NATS users: `services/nats/users/nats-users.sops.conf`, one list for every stage. Edit it with `just nats-config`, then apply. Service users and `sub-ui` must keep the same permissions as the local fixture in `infra/nats/nats-users.conf`.
 - Connect's NATS login must match the hash in the NATS users file.
+- Log push: `services/observability/vector/secret.sops.yaml` holds the ingesting host and token of the external log target, one for every machine. Edit it with `just edit-key`, then apply `observability`.
 
 ## Logs
 

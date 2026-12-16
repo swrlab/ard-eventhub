@@ -55,6 +55,10 @@ spec:
             - name: config
               mountPath: /etc/vector
               readOnly: true
+            # Outside /etc/vector, which --config-dir reads as config.
+            - name: logpush
+              mountPath: /etc/vector-secrets/logpush
+              readOnly: true
             - name: data
               mountPath: /vector-data-dir
             - name: var-log
@@ -64,6 +68,9 @@ spec:
         - name: config
           configMap:
             name: vector-config
+        - name: logpush
+          secret:
+            secretName: vector-logpush
         # Checkpoints and the disk buffer outlive the pod.
         - name: data
           hostPath:
