@@ -48,6 +48,9 @@ spec:
             # components/machine sets ZONE by name.
             - name: ZONE
               value: unset
+            # Same value as ZONE
+            - name: REGION
+              value: $(ZONE)
             # Header dropdowns. Empty hides them.
             - name: AVAILABLE_ZONES
               value: bad,mnz,stg
