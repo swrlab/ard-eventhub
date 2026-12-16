@@ -101,12 +101,12 @@ k8s-apply host part='':
 		-k {{ quote(K8S / 'clusters') }}/"$host" {{ if part == '' { '' } else { '-l app.kubernetes.io/instance=' + quote(part) } }}
 alias k8s := k8s-apply
 
-# forward the VictoriaLogs MCP of one host, or every host when empty, to the local ports in .cursor/mcp.json
+# forward the VictoriaLogs MCP of one host, or every host when empty, to the local ports in .mcp.json
 [group('K3S')]
 k8s-logs-mcp host='':
 	#!/usr/bin/env bash
 	set -euo pipefail
-	# One fixed local port per host so all three can run at once. Keep in sync with .cursor/mcp.json.
+	# One fixed local port per host so all three can run at once. Keep in sync with .mcp.json.
 	port_for() {
 		case "$1" in
 			eventhub-connect-bad) echo 9431 ;;

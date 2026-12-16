@@ -33,7 +33,7 @@ Vor einem Reload: `just nats-check`. User hinzufügen, dann `just nats-reload` (
 
 ## MCP
 
-The connect process serves MCP at `/mcp`. `cluster` is the cluster board. `on-air` is the latest retained state for a publisher or institution, read from the connection and feed this process is already serving. Cursor points at `http://127.0.0.1:4173/mcp` from `.cursor/mcp.json`. `just dev` has to be running.
+The connect process serves MCP at `/mcp`. `cluster` is the cluster board. `on-air` is the latest retained state for a publisher or institution, read from the connection and feed this process is already serving. Cursor, Claude Code, and Factory point at `http://127.0.0.1:4173/mcp` from `.mcp.json`. `just dev` has to be running.
 
 ## MQTT nach NATS
 
