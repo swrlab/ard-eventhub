@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0-beta.5] - 2026-12-16
+
+### Added
+
+- feat: Eventhub Connect validation logs include the event type and inbox subject
+- feat: show the package version in the operator UI footer
+- feat: set `REGION` on eventhub-connect from the machine zone
+- feat: Vector pushes pod logs to an external target
+- chore: one Connect MCP server per stage (dev, test, prod) in `.mcp.json`, and the `eventhub-logs-mcp` skill
+
+### Changed
+
+- build: pin Bun 1.4.5 and raise the Node floor to 26
+- chore: update npm packages and upgrade hono to v5
+- chore: switch sops recipients to post-quantum age keys and rotate data keys
+- chore: switch the NixOS flake to nixos-26.11
+
+### Fixed
+
+- fix: map the current 1LIVE DIGGI livestream `urn:ard:permanent-livestream:4c43fede80d6b508` to Radioplayer; the old ID stays until WDR switches
+
 ## [3.0.0-beta.4] - 2026-12-03
 
 ### Added
