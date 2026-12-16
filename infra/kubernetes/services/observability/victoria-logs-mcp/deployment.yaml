@@ -27,7 +27,7 @@ spec:
         - name: victoria-logs-mcp
           # Repo: https://github.com/VictoriaMetrics/mcp-victorialogs
           # Upstream ghcr.io/victoriametrics/mcp-victorialogs, copied in by just registry-sync.
-          image: registry.registry.svc:5000/victoriametrics/mcp-victorialogs:v1.9.0
+          image: registry.registry.svc:5000/victoriametrics/mcp-victorialogs:v1.11.0
           imagePullPolicy: IfNotPresent
           # https://github.com/VictoriaMetrics/mcp-victorialogs#configuration
           env:

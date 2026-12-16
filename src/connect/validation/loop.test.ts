@@ -13,7 +13,7 @@ import {
 import { inboxMqttTopic, pluginSubject } from '../../utils/nats/subjects.ts'
 import { BROKER_PASSWORD, connectMqttUser, skipUnlessNats, tryConnectService } from '../../utils/nats/test-broker.ts'
 import { serveTestFeed } from '../feed/test-feed.ts'
-import { runValidationLoop } from './loop.ts'
+import { runValidationLoop, validationLogMessage } from './loop.ts'
 import { connectValidationMqtt, createValidationPublisher, validationClientId } from './publish.ts'
 
 const SWR_INSTITUTION_ID = 'urn:ard:institution:a3004ff924ece1a2'
@@ -287,4 +287,18 @@ test('validation retains a valid event, rejects a bad one, and processes each ev
 		if (!admin.isClosed()) await natsAccess.drain(admin)
 		restoreFeed()
 	}
+})
+
+test('validationLogMessage appends the event type and the inbox subject', () => {
+	const subject = `inbox.${SWR_INSTITUTION_ID}`
+	assertEquals(
+		validationLogMessage('validation accepted', subject, track('id-1')),
+		`validation accepted > de.ard.eventhub.v1.radio.track.playing > ${subject}`
+	)
+	assertEquals(validationLogMessage('validation rejected', subject, 'not json'), `validation rejected > ${subject}`)
+	assertEquals(validationLogMessage('validation rejected', subject, { event: 42 }), `validation rejected > ${subject}`)
+	assertEquals(
+		validationLogMessage('validation publish failed', subject, null),
+		`validation publish failed > ${subject}`
+	)
 })

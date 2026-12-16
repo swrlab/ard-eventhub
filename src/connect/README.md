@@ -68,7 +68,7 @@ The favicon is an on-air signal on a tile colored by `STAGE` (dev red, test oran
 
 ## MCP
 
-The connect process serves MCP at `/mcp` (`http://127.0.0.1:4173/mcp` locally), stateless per request. `cluster` reads the monitor endpoints. `on-air` takes a publisher or institution URN or title fragment and returns the on-air fields. Cursor uses it via [`.cursor/mcp.json`](../../.cursor/mcp.json) while `just dev` runs.
+The connect process serves MCP at `/mcp` (`http://127.0.0.1:4173/mcp` locally), stateless per request. `cluster` reads the monitor endpoints. `on-air` takes a publisher or institution URN or title fragment and returns the on-air fields. Cursor, Claude Code, and Factory use it via [`.mcp.json`](../../.mcp.json) while `just dev` runs.
 
 ## Cursor Cloud / remote Linux
 

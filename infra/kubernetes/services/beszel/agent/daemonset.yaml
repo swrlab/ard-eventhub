@@ -24,7 +24,7 @@ spec:
         - name: beszel-agent
           # Repo: https://github.com/henrygd/beszel
           # Upstream docker.io/henrygd/beszel-agent, copied in by just registry-sync.
-          image: registry.registry.svc:5000/henrygd/beszel-agent:0.21.1
+          image: registry.registry.svc:5000/henrygd/beszel-agent:0.21.2
           imagePullPolicy: IfNotPresent
           # https://beszel.dev/guide/environment-variables
           env:

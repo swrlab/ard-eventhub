@@ -1,0 +1,20 @@
+{
+	"mcpServers": {
+		"ard-eventhub": {
+			"type": "http",
+			"url": "http://127.0.0.1:4173/mcp"
+		},
+		"victorialogs-bad": {
+			"type": "http",
+			"url": "http://127.0.0.1:9431/mcp"
+		},
+		"victorialogs-mnz": {
+			"type": "http",
+			"url": "http://127.0.0.1:9432/mcp"
+		},
+		"victorialogs-stg": {
+			"type": "http",
+			"url": "http://127.0.0.1:9433/mcp"
+		}
+	}
+}
