@@ -101,12 +101,12 @@ k8s-apply host part='':
 		-k {{ quote(K8S / 'clusters') }}/"$host" {{ if part == '' { '' } else { '-l app.kubernetes.io/instance=' + quote(part) } }}
 alias k8s := k8s-apply
 
-# forward the VictoriaLogs MCP of one host, or every host when empty, to the local ports in .mcp.json
+# forward the VictoriaLogs MCP of every zone to the local ports in .mcp.json
 [group('K3S')]
-k8s-logs-mcp host='':
+k8s-logs-mcp:
 	#!/usr/bin/env bash
 	set -euo pipefail
-	# One fixed local port per host so all three can run at once. Keep in sync with .mcp.json.
+	# One fixed local port per host so all zones run at once. Keep in sync with .mcp.json.
 	port_for() {
 		case "$1" in
 			eventhub-connect-bad) echo 9431 ;;
@@ -118,17 +118,28 @@ k8s-logs-mcp host='':
 				;;
 		esac
 	}
-	if [[ -n {{ quote(host) }} ]]; then
-		hosts=$(just --quiet _nix-alias-to-friendly-name {{ quote(host) }})
-	else
-		hosts=$(just --quiet _nix-list-friendly-names)
-	fi
-	trap 'kill $(jobs -p) 2>/dev/null' EXIT
+	hosts=$(just --quiet _nix-list-friendly-names)
+	for host in $hosts; do
+		port_for "$host" >/dev/null
+		kubeconfig="keys/${host}-k3s-cert.yaml"
+		if [[ ! -f "$kubeconfig" ]]; then
+			echo "missing ${kubeconfig} (run: just k3s-decrypt ${host})" >&2
+			exit 1
+		fi
+	done
+	pids=()
+	cleanup() {
+		if (( ${#pids[@]} )); then
+			kill "${pids[@]}" 2>/dev/null || true
+		fi
+	}
+	trap cleanup EXIT INT TERM
 	for host in $hosts; do
 		port=$(port_for "$host")
 		echo "${host}: http://127.0.0.1:${port}/mcp"
 		kubectl --kubeconfig "keys/${host}-k3s-cert.yaml" -n observability \
 			port-forward service/victoria-logs-mcp "${port}:http" &
+		pids+=($!)
 	done
 	wait
 

@@ -66,8 +66,7 @@ Secrets live as `*.sops.*` files next to the manifests. The `k8s-*` recipes decr
 The logs MCP has no authentication, so it stays inside the cluster. Forward it for `.mcp.json`:
 
 ```sh
-just k8s-logs-mcp        # all hosts
-just k8s-logs-mcp bad    # one host
+just k8s-logs-mcp
 ```
 
 ## Beszel
