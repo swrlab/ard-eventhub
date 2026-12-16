@@ -1,8 +1,16 @@
 {
 	"mcpServers": {
-		"ard-eventhub": {
+		"ard-eventhub-connect-dev": {
+			"type": "http",
+			"url": "https://eventhub-connect-mnz-dev.swr.cn.ard.de/mcp"
+		},
+		"ard-eventhub-connect-test": {
 			"type": "http",
 			"url": "https://eventhub-connect-mnz-test.swr.cn.ard.de/mcp"
+		},
+		"ard-eventhub-connect-prod": {
+			"type": "http",
+			"url": "https://eventhub-connect-mnz-prod.swr.cn.ard.de/mcp"
 		},
 		"victorialogs-bad": {
 			"type": "http",
