@@ -31,7 +31,7 @@ spec:
         - name: radar
           # Repo: https://github.com/skyhook-io/radar
           # Upstream ghcr.io/skyhook-io/radar, copied in by just registry-sync.
-          image: registry.registry.svc:5000/skyhook-io/radar:1.20.2
+          image: registry.registry.svc:5000/skyhook-io/radar:1.23.1
           imagePullPolicy: IfNotPresent
           # https://radarhq.io/docs/configuration/cli.md
           # No --auth-mode: the default none is safe only because the Service is reachable through
@@ -65,7 +65,7 @@ spec:
               value: radar
             # Image for the reachability probe. Keep in sync with image above.
             - name: RADAR_IMAGE
-              value: registry.registry.svc:5000/skyhook-io/radar:1.20.2
+              value: registry.registry.svc:5000/skyhook-io/radar:1.23.1
           ports:
             - name: http
               containerPort: 9280

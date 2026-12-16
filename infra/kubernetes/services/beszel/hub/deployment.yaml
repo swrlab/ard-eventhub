@@ -31,7 +31,7 @@ spec:
         - name: beszel-hub
           # Repo: https://github.com/henrygd/beszel
           # Upstream docker.io/henrygd/beszel, copied in by just registry-sync.
-          image: registry.registry.svc:5000/henrygd/beszel:0.21.1
+          image: registry.registry.svc:5000/henrygd/beszel:0.21.2
           imagePullPolicy: IfNotPresent
           args: ['serve', '--http=0.0.0.0:8090']
           # https://beszel.dev/guide/environment-variables
