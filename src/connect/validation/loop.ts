@@ -15,6 +15,21 @@ const PREFETCH = 32
 const PUBLISH_NAK_MS = 200
 
 /**
+ * Log message with the event type and the inbox subject appended, so a log line shows them without expanding `data`.
+ * @param base - Fixed message, such as `validation accepted`
+ * @param subject - Inbox subject the delivery arrived on
+ * @param payload - Decoded payload; its `event` is appended only when it is a string
+ * @returns `base > event > subject`, without the event when the payload has none
+ */
+export const validationLogMessage = (base: string, subject: string, payload: unknown): string => {
+	const event =
+		payload && typeof payload === 'object' && 'event' in payload && typeof payload.event === 'string'
+			? payload.event
+			: null
+	return event ? `${base} > ${event} > ${subject}` : `${base} > ${subject}`
+}
+
+/**
  * Run every publish in the plan. Throws on the first failure so the caller can nak.
  * @param publisher - MQTT and NATS publisher
  * @param plan - Planned work
@@ -38,7 +53,7 @@ const settle = (msg: JsMsg, plan: ValidationPlan): void => {
 	if (plan.action === 'ack') {
 		msg.ack()
 		logger.info({
-			message: 'validation accepted',
+			message: validationLogMessage('validation accepted', msg.subject, plan.payload),
 			source,
 			data: {
 				seq: msg.seq,
@@ -52,7 +67,7 @@ const settle = (msg: JsMsg, plan: ValidationPlan): void => {
 	msg.term(plan.cause)
 	logger.log({
 		level: plan.cause === 'schema' ? 'error' : 'warning',
-		message: 'validation rejected',
+		message: validationLogMessage('validation rejected', msg.subject, plan.payload),
 		source,
 		data: {
 			seq: msg.seq,
@@ -107,7 +122,7 @@ export const runValidationLoop = async (
 			} catch (error) {
 				if (stopped()) return
 				logger.error({
-					message: 'validation publish failed',
+					message: validationLogMessage('validation publish failed', msg.subject, plan?.payload),
 					source,
 					error,
 					data: {
