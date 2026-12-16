@@ -16,6 +16,7 @@ const SHARED_INSTITUTION_ID = 'urn:ard:institution:b71c0e4d9a25f338'
 const PUB_SWR = 'pub-swr-2026-06-26'
 const PUB_SHARED = 'pub-shared-playout-2026-06-26'
 const SUB_ARD_SOUNDS = 'sub-ard-sounds-2026-06-26'
+const SUB_ALL = 'sub-all-2026-12-16'
 const SVC_INGEST = 'svc-ingest'
 
 const MQTT_V311 = 4
@@ -116,6 +117,24 @@ test('sub- user cannot publish', async () => {
 		assertEquals(await leaked, false)
 	} finally {
 		await natsAccess.drain(nc)
+	}
+})
+
+test('MQTT radio/# subscription is granted when the ACL allows radio.> and radio', async () => {
+	const nc = await tryConnectService()
+	if (skipUnlessNats(nc)) {
+		return
+	}
+	await natsAccess.drain(nc)
+
+	const client = await connectMqttUser(SUB_ALL, BROKER_PASSWORD)
+	try {
+		const granted = await client.subscribeAsync('radio/#', { qos: 1 })
+		assertEquals(granted.length, 1)
+		// SUBACK 128 (0x80) means the broker denied the filter.
+		assertEquals(granted[0]?.qos, 1)
+	} finally {
+		await client.endAsync()
 	}
 })
 
