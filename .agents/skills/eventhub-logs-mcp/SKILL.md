@@ -3,10 +3,6 @@ name: eventhub-logs-mcp
 description: >-
   Investigate ARD Eventhub Connect events, validation rejections, NATS broker errors, and cluster state across all three k3s zones (`bad`, `mnz`, `stg`) using the VictoriaLogs and Connect MCP servers from `.mcp.json`. Covers LogsQL field maps, multi-zone querying, JSON-stringified payload filtering, and v2-vs-v3 ownership diagnostics. Use when the user says "check eventhub logs", "use MCP to check events or logs", "why are events rejected", "check VictoriaLogs", or asks to investigate a station, livestream URN, publisher, or MQTT error in Eventhub Connect.
 license: MIT
-metadata:
-  author: frytg
-  created-by-agent: fx
-  category: ard
 updated: 2026-12-16
 ---
 
