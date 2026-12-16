@@ -173,7 +173,8 @@
 	'urn:ard:permanent-livestream:65999aca80fc92de': ['276382'], // WDR 4 Ruhrgebiet
 	'urn:ard:permanent-livestream:0fa94ef0c09df1df': ['276383'], // WDR 5
 	'urn:ard:permanent-livestream:d96db4783260aa14': ['276384'], // COSMO
-	'urn:ard:permanent-livestream:35b113ab25751a17': ['276477'], // 1LIVE DIGGI
+	'urn:ard:permanent-livestream:35b113ab25751a17': ['276477'], // 1LIVE DIGGI (old ID, still sent via v2 ingest)
+	'urn:ard:permanent-livestream:4c43fede80d6b508': ['276477'], // 1LIVE DIGGI (current ID in ARD Core)
 	'urn:ard:permanent-livestream:8b939df5fa39be0b': ['276482'], // WDR 2 - Rheinland
 	'urn:ard:permanent-livestream:9c0af28790c681fa': ['276483'], // WDR 2 - Ostwestfalen-Lippe
 	'urn:ard:permanent-livestream:36be5febc15a6bcd': ['276484', '276485'], // WDR 2 - Münsterland x2
